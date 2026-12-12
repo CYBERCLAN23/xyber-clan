@@ -10,9 +10,7 @@ import Preloader from './components/site/Preloader';
 import Cursor from './components/site/Cursor';
 import HomePage from './pages/home/HomePage';
 import { ADMIN_BASE } from './config/adminPath';
-import { MAINTENANCE_MODE } from './config/maintenance';
 import { PUBLIC_PATHS } from './config/routes';
-import MaintenancePage from './pages/maintenance/MaintenancePage';
 
 // Routes load on demand.
 const TeamPage = lazy(() => import('./pages/team/TeamPage'));
@@ -56,16 +54,15 @@ export default function App() {
         <CMSProvider>
           <Router>
             <SmoothScroll>
-              {!MAINTENANCE_MODE && <Preloader />}
+              <Preloader />
               <Cursor />
               <Snowfall />
               <Suspense fallback={PAGE_LOADER}>
                 <Routes>
-                  {/* Public pages. While MAINTENANCE_MODE is on, each real page shows the
-                      maintenance page instead; any address that is not a page shows the 404. */}
+                  {/* Public pages; any address that is not a page shows the 404. */}
                   {PUBLIC_PATHS.map((path) => {
                     const Page = PAGES[path];
-                    return <Route key={path} path={path} element={MAINTENANCE_MODE ? <MaintenancePage /> : <Page />} />;
+                    return <Route key={path} path={path} element={<Page />} />;
                   })}
                   <Route path="*" element={<NotFound />} />
 

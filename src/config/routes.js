@@ -1,7 +1,6 @@
 /**
  * Every public address of the site. Anything else is a 404.
- * Shared by the router, the entry point and the build-time maintenance shell,
- * so the three always agree on what counts as a real page.
+ * Used by the router to decide what counts as a real page.
  */
 export const PUBLIC_PATHS = [
   '/',
