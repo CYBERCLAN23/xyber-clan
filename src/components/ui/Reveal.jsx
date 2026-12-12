@@ -36,7 +36,7 @@ export function Words({ text, wordClass = '' }) {
       p
     ) : (
       <span key={i} className="inline-block overflow-hidden pb-[0.1em] -mb-[0.1em] align-top">
-        <span className={`xc-word inline-block will-change-transform ${wordClass}`}>{p}</span>
+        <span className={`xc-word inline-block ${wordClass}`}>{p}</span>
       </span>
     ),
   );

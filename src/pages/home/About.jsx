@@ -79,7 +79,7 @@ export default function About() {
               k="whoWeAre.image"
               src="/team/team-group.jpg"
               alt={ALT[lang] || ALT.en}
-              className="absolute inset-0 h-full w-full object-cover object-[50%_30%] will-change-transform"
+              className="absolute inset-0 h-full w-full object-cover object-[50%_30%]"
             />
           </div>
         </div>

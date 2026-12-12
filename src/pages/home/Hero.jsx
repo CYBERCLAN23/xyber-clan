@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import Logo from '../../brand/Logo';
+import { G } from '../../brand/geometry';
 import Button from '../../components/ui/Button';
 import { SplitText, Words } from '../../components/ui/Reveal';
 import { T, useT } from '../../lib/content';
@@ -65,17 +66,40 @@ export default function Hero() {
     if (finePointer()) {
       const xTo = gsap.quickTo(head, 'x', { duration: 0.9, ease: 'elastic.out(1, 0.5)' });
       const yTo = gsap.quickTo(head, 'y', { duration: 0.9, ease: 'elastic.out(1, 0.5)' });
-      const move = (e) => {
-        const r = head.getBoundingClientRect();
-        const dx = e.clientX - (r.left + r.width / 2);
-        const dy = e.clientY - (r.top + r.height / 2);
+      // One measurement per frame at most, and only while the hero is on screen:
+      // every head move repaints the whole mark, so idle moves elsewhere cost nothing.
+      let visible = true;
+      let frame = 0;
+      let px = 0;
+      let py = 0;
+      const io = new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; });
+      io.observe(svg);
+      const aim = () => {
+        frame = 0;
+        const r = svg.getBoundingClientRect();
+        // Resting centre of the head, from the mark's own box (the head itself moves).
+        const vb = svg.viewBox.baseVal;
+        const cx = r.left + ((G.head.cx - vb.x) / vb.width) * r.width;
+        const cy = r.top + ((G.head.cy - vb.y) / vb.height) * r.height;
+        const dx = px - cx;
+        const dy = py - cy;
         const d = Math.hypot(dx, dy) || 1;
         const k = Math.min(d / 14, 34);
         xTo((dx / d) * k);
         yTo((dy / d) * k * 0.8);
       };
+      const move = (e) => {
+        if (!visible) return;
+        px = e.clientX;
+        py = e.clientY;
+        if (!frame) frame = requestAnimationFrame(aim);
+      };
       window.addEventListener('pointermove', move, { passive: true });
-      cleanupPointer = () => window.removeEventListener('pointermove', move);
+      cleanupPointer = () => {
+        window.removeEventListener('pointermove', move);
+        cancelAnimationFrame(frame);
+        io.disconnect();
+      };
     }
     const hop = () => {
       gsap.timeline()
