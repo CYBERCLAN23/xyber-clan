@@ -4,7 +4,15 @@ const LanguageContext = createContext();
 
 export const LanguageProvider = ({ children }) => {
     // Try to get stored language from local storage, default to 'en'
+    // A ?lang=fr|en link (old /fr/ addresses redirect here) wins over the stored choice.
     const [language, setLanguage] = useState(() => {
+        const url = new URL(window.location.href);
+        const fromUrl = url.searchParams.get('lang');
+        if (fromUrl === 'fr' || fromUrl === 'en') {
+            url.searchParams.delete('lang');
+            window.history.replaceState(window.history.state, '', url.pathname + url.search + url.hash);
+            return fromUrl;
+        }
         const saved = localStorage.getItem('xyber_lang');
         return saved || 'en';
     });

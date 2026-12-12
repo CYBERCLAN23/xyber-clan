@@ -2,6 +2,18 @@
   "framework": "vite",
   "buildCommand": "npm run build",
   "outputDirectory": "build",
+  "redirects": [
+    {
+      "source": "/fr",
+      "destination": "/?lang=fr",
+      "permanent": true
+    },
+    {
+      "source": "/fr/:path*",
+      "destination": "/:path*?lang=fr",
+      "permanent": true
+    }
+  ],
   "rewrites": [
     {
       "source": "/(.*)",

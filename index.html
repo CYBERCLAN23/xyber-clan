@@ -14,7 +14,7 @@
         var d = document.documentElement;
         var t = localStorage.getItem('xyberclan-theme-v2');
         if (t ? t === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches) d.classList.add('dark');
-        var l = localStorage.getItem('xyber_lang');
+        var l = new URLSearchParams(location.search).get('lang') || localStorage.getItem('xyber_lang');
         if (l === 'fr' || l === 'en') d.lang = l;
       } catch (e) {}
     })();
