@@ -1,6 +1,7 @@
 import { useCallback, useId, useMemo, useRef, useState } from 'react';
 import Page from '../../components/site/Page';
 import { PageHero, wordCount } from '../../brand/kit';
+import { ClanCircle } from '../../brand/heroStages';
 import Button from '../../components/ui/Button';
 import { Reveal, Words } from '../../components/ui/Reveal';
 import { T, useT } from '../../lib/content';
@@ -74,6 +75,7 @@ function Intro({ members, c, onOpen }) {
       word={lang === 'fr' ? 'clan' : 'clan'}
       tags={lang === 'fr' ? ['#leclan', '#ingénieurs'] : ['#theclan', '#engineers']}
       lead={<T k="teamPage.subtitle" as="p" />}
+      stage={<ClanCircle lang={lang} />}
       editable={(
         <h1 className="t-display">
           <TitleLine k="teamPage.title" className="block" />

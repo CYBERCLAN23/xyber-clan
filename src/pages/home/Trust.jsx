@@ -40,7 +40,7 @@ const SPOTS = [
 ];
 
 /** The stamp: the partner's logo inside a scalloped white frame. */
-function Stamp({ logo }) {
+export function Stamp({ logo }) {
   return (
     <span className="relative block h-[84px] w-[72px] shrink-0 bg-white p-[6px] [mask:radial-gradient(circle_at_center,#000_62%,transparent_64%)_-4px_-4px/8px_8px,linear-gradient(#000,#000)_4px_4px/calc(100%-8px)_calc(100%-8px)_no-repeat] [mask-composite:add]">
       <span className="grid h-full w-full place-items-center bg-paper">
@@ -51,7 +51,7 @@ function Stamp({ logo }) {
 }
 
 /** The postmark: a ring of text and three wavy cancel lines. */
-function Postmark({ id }) {
+export function Postmark({ id }) {
   return (
     <svg viewBox="0 0 150 90" aria-hidden="true" className="pointer-events-none absolute right-[52px] top-3 w-[120px] text-head/70">
       <defs><path id={id} d="M45 45 m-30 0 a30 30 0 1 1 60 0 a30 30 0 1 1 -60 0" /></defs>

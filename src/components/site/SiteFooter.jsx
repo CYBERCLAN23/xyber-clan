@@ -112,7 +112,7 @@ export default function SiteFooter({ compact = false }) {
     const band = root.current.querySelector('[data-sign]');
     gsap.timeline({ scrollTrigger: { trigger: band, start: 'top bottom', end: 'bottom bottom', scrub: 0.8 } })
       .from(band.querySelector('[data-name]'), { yPercent: 35, ease: 'none' }, 0)
-      .from(band.querySelector('[data-moshi]'), { yPercent: 110, rotate: -10, ease: 'none' }, 0.2);
+      .from(band.querySelector('[data-moshi]'), { yPercent: 70, ease: 'none' }, 0.2);
   }, { scope: root, dependencies: [isEditing] });
 
   const small = 'text-[0.95rem] font-semibold text-ink-2';
@@ -204,16 +204,13 @@ export default function SiteFooter({ compact = false }) {
 
       {/* The name returns, full width, and Moshi climbs up behind it to wave goodbye. */}
       <div data-sign className="relative overflow-hidden px-[var(--margin)] pt-[clamp(40px,6vw,90px)] lg:col-span-2">
-        <img
-          data-moshi
-          src="/images/hero/mascot-640.webp"
-          alt=""
-          aria-hidden="true"
-          loading="lazy"
-          className="pointer-events-none absolute bottom-[38%] right-[8%] z-0 w-[clamp(90px,13vw,220px)]"
-        />
+
         <div data-name className="relative z-[1] mx-auto max-w-[1100px] bg-paper">
-          <Logo variant="lockup" festive={isHolidaySeason()} decorative className="h-auto w-full overflow-visible" style={{ '--mark-ink': 'var(--ink)', '--mark-ring': 'var(--paper)' }} />
+          {/* Moshi climbs up from behind the last letter to wave goodbye */}
+          <span aria-hidden="true" className="pointer-events-none absolute bottom-[45%] right-[-1%] block aspect-[533/430] w-[17%] overflow-hidden">
+            <img data-moshi src="/images/hero/mascot-640.webp" alt="" loading="lazy" className="absolute left-0 top-0 w-full" />
+          </span>
+          <Logo variant="lockup" festive={isHolidaySeason()} decorative className="relative h-auto w-full overflow-visible" style={{ '--mark-ink': 'var(--ink)', '--mark-ring': 'var(--paper)' }} />
         </div>
       </div>
     </footer>

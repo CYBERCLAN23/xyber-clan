@@ -1,5 +1,6 @@
 import { useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { PageHero } from '../../brand/kit';
+import { BrowserTabs } from '../../brand/heroStages';
 import Page from '../../components/site/Page';
 import Button from '../../components/ui/Button';
 import { SplitText, Reveal } from '../../components/ui/Reveal';
@@ -163,6 +164,7 @@ function Work({ c }) {
         word={lang === 'fr' ? 'projets' : 'work'}
         tags={lang === 'fr' ? ['#réalisations', '#livré'] : ['#ourwork', '#shipped']}
         lead={<T k="portfolioPage.subtitle" as="p" />}
+        stage={<BrowserTabs lang={lang} />}
         editable={<T k="portfolioPage.title" as="h1" className="t-display" />}
       />
       <div data-filters className="shell pb-[clamp(40px,5vw,72px)] pt-[clamp(48px,6vw,88px)]">

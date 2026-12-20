@@ -17,18 +17,10 @@ function WhatsAppGlyph({ className = '' }) {
 /** Always-there contact: WhatsApp lines, email, and the project brief. */
 export default function ContactDock() {
   const { t, tr, lang } = useT();
-  const [visible, setVisible] = useState(false);
   const [open, setOpen] = useState(false);
   const sheet = useRef(null);
   const btn = useRef(null);
   const message = lang === 'fr' ? 'Bonjour XyberClan, je suis intéressé(e) par vos services !' : "Hi XyberClan, I'm interested in your services!";
-
-  useEffect(() => {
-    const onScroll = () => setVisible(window.scrollY > window.innerHeight * 0.6);
-    onScroll();
-    window.addEventListener('scroll', onScroll, { passive: true });
-    return () => window.removeEventListener('scroll', onScroll);
-  }, []);
 
   useEffect(() => {
     if (!open) return undefined;
@@ -48,7 +40,7 @@ export default function ContactDock() {
   return (
     <div
       data-contact-dock
-      className={`fixed bottom-5 right-5 z-[800] flex flex-col items-end gap-3 transition-all duration-700 ease-[var(--ease-out)] md:bottom-7 md:right-7 ${visible || open ? 'translate-y-0 opacity-100' : 'pointer-events-none translate-y-6 opacity-0'}`}
+      className="fixed bottom-[calc(env(safe-area-inset-bottom)+92px)] right-4 z-[800] flex flex-col items-end gap-3 lg:bottom-7 lg:right-7"
     >
       {open && (
         <div ref={sheet} id="contact-sheet" role="dialog" aria-label={t.nav.contact} className="w-[min(320px,calc(100vw-40px))] rounded-[24px] bg-ink p-2 text-paper shadow-[0_30px_80px_-20px_rgba(0,0,0,0.45)]">
@@ -95,12 +87,15 @@ export default function ContactDock() {
         onClick={() => setOpen((v) => !v)}
         aria-expanded={open}
         aria-controls="contact-sheet"
-        className="group flex h-14 items-center gap-2.5 rounded-full bg-ink pl-2 pr-5 text-paper shadow-[0_18px_40px_-14px_rgba(0,0,0,0.5)] transition-transform duration-500 ease-[var(--ease-spring)] hover:scale-[1.04]"
+        aria-label={tr('whatsapp.tooltip') || festiveTip}
+        className={`group flex h-14 items-center gap-2.5 rounded-full text-white shadow-[0_14px_30px_-12px_rgba(0,0,0,0.45)] transition-[background-color,padding] duration-300 ${open ? 'bg-ink pl-2 pr-5' : 'bg-[#25D366] p-2'}`}
       >
-        <span className="grid h-10 w-10 place-items-center rounded-full bg-[#25D366] text-white transition-transform duration-500 ease-[var(--ease-spring)] group-hover:rotate-[-12deg]">
-          <WhatsAppGlyph className="h-5 w-5" />
+        <span className="grid h-10 w-10 place-items-center rounded-full bg-[#25D366] text-white transition-transform duration-300 group-hover:rotate-[-12deg]">
+          {open ? (
+            <svg viewBox="0 0 20 20" className="h-4 w-4" aria-hidden="true"><path d="M5 5l10 10M15 5 5 15" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" /></svg>
+          ) : <WhatsAppGlyph className="h-6 w-6" />}
         </span>
-        <T k="whatsapp.tooltip" fb={isHolidaySeason() ? festiveTip : undefined} className="text-[0.95rem] font-medium" />
+        {open && <T k="whatsapp.tooltip" fb={isHolidaySeason() ? festiveTip : undefined} className="text-[0.95rem] font-medium" />}
       </button>
     </div>
   );

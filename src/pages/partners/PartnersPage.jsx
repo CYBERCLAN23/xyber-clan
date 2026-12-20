@@ -1,5 +1,6 @@
 import { useRef } from 'react';
 import { PageHero } from '../../brand/kit';
+import { PostcardFan } from '../../brand/heroStages';
 import Page from '../../components/site/Page';
 import { SplitText, Reveal } from '../../components/ui/Reveal';
 import { T, Img, useT } from '../../lib/content';
@@ -64,6 +65,7 @@ function Intro({ c }) {
       word={lang === 'fr' ? 'alliés' : 'allies'}
       tags={lang === 'fr' ? ['#partenaires', '#ensemble'] : ['#partners', '#together']}
       lead={<T k="partnersPage.hero.description" fb={c.heroDescription} as="p" />}
+      stage={<PostcardFan lang={lang} />}
       editable={<T k="partnersPage.title" as="h1" className="t-display" />}
     />
     <header ref={root} className="shell">

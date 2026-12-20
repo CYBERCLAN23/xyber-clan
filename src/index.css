@@ -45,6 +45,10 @@
 
   color-scheme: light;
 }
+@media (min-width: 1024px) {
+  :root { --nav-h: 104px; } /* the fixed top bar on large screens */
+}
+
 
 .dark {
   --paper: #0b1824;

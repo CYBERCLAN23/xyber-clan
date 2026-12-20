@@ -1,5 +1,6 @@
 import { useMemo, useRef } from 'react';
 import { PageHero } from '../../brand/kit';
+import { BoardingPass } from '../../brand/heroStages';
 import Page from '../../components/site/Page';
 import Button from '../../components/ui/Button';
 import { Reveal, SplitText } from '../../components/ui/Reveal';
@@ -20,19 +21,13 @@ function Opening({ count, c }) {
       word={lang === 'fr' ? 'histoire' : 'story'}
       tags={[lang === 'fr' ? '#notrehistoire' : '#ourstory', `#${INCEPTION_YEAR}`]}
       lead={<T k="journey.subtitle" as="p" />}
+      stage={<BoardingPass count={count} lang={lang} inception={INCEPTION_YEAR} />}
       editable={<T k="journey.title" as="h1" className="t-display" />}
     >
       <T k="journey.heroTag" fb="The Story So Far" as="p" className="sr-only" />
-      <dl className="grid w-full grid-cols-2 gap-4">
-        <div className="rounded-[var(--r-card)] bg-paper-2 p-5 md:p-6">
-          <dt className="t-small text-ink-2"><T k="journeyPage.statInception" fb={c.inception} /></dt>
-          <dd className="mt-3 font-[family-name:var(--font-display)] text-[clamp(2.2rem,3.6vw,3.4rem)] font-extrabold tracking-[-0.05em] leading-none tabular text-head">{INCEPTION_YEAR}</dd>
-        </div>
-        <div className="rounded-[var(--r-card)] bg-paper-2 p-5 md:p-6">
-          <dt className="t-small text-ink-2"><T k="journeyPage.statMilestones" fb={c.milestones} /></dt>
-          <dd className="mt-3 font-[family-name:var(--font-display)] text-[clamp(2.2rem,3.6vw,3.4rem)] font-extrabold tracking-[-0.05em] leading-none tabular text-head">{count}</dd>
-        </div>
-      </dl>
+      <p className="sr-only">
+        <T k="journeyPage.statInception" fb={c.inception} /> {INCEPTION_YEAR} · <T k="journeyPage.statMilestones" fb={c.milestones} /> {count}
+      </p>
     </PageHero>
   );
 }

@@ -577,7 +577,7 @@ export default function FlowForm({
     const n = Object.values(savedRef.current?.answers || {}).filter((v) => !isEmpty(v)).length;
     body = (
       <>
-        <h1 tabIndex={-1} className="js-rise t-headline outline-none">{U('resumeTitle')}</h1>
+        <h1 tabIndex={-1} className="js-rise t-headline text-head outline-none">{U('resumeTitle')}</h1>
         <p className="js-rise t-lead mt-5 max-w-[36rem] text-ink-2">{U('resumeLead')}</p>
         <p className="js-rise t-small mt-3 text-ink-3"><span className="tabular">{n}</span> {U('resumeCount')}</p>
         <div className="js-rise mt-10 flex flex-col gap-3 sm:flex-row">
@@ -590,7 +590,7 @@ export default function FlowForm({
     body = (
       <>
         {intro.badge && <p className="js-rise t-small font-medium text-ink-3">{intro.badge}</p>}
-        <h1 tabIndex={-1} className="js-rise t-display mt-4 outline-none">{intro.title}</h1>
+        <h1 tabIndex={-1} className="js-rise t-display mt-4 text-head outline-none">{intro.title}</h1>
         {intro.lead && <p className="js-rise t-lead mt-6 max-w-[38rem] text-ink-2">{intro.lead}</p>}
         <div className="js-rise mt-10">
           <Pill size="lg" onClick={() => go({ type: 'step', id: firstStep().id }, 1)} className="w-full sm:w-auto">
@@ -623,7 +623,7 @@ export default function FlowForm({
           {optional && <span>{U('optional')}</span>}
         </p>
         {pre && <p className="js-rise t-lead mb-3 text-ink-2">{pre}</p>}
-        <h1 id={`flow-title-${current.id}`} tabIndex={-1} className="js-rise t-headline max-w-[22ch] outline-none xl:text-[3.6rem]">
+        <h1 id={`flow-title-${current.id}`} tabIndex={-1} className="js-rise t-headline max-w-[22ch] text-head outline-none xl:text-[3.6rem]">
           {resolve(current.title, answers, ctx)}
         </h1>
         {help && (
@@ -639,7 +639,7 @@ export default function FlowForm({
   } else if (screen.type === 'review') {
     body = (
       <>
-        <h1 tabIndex={-1} className="js-rise t-headline outline-none">{labels.reviewTitle ?? U('reviewTitle')}</h1>
+        <h1 tabIndex={-1} className="js-rise t-headline text-head outline-none">{labels.reviewTitle ?? U('reviewTitle')}</h1>
         <p className="js-rise t-lead mt-5 max-w-[38rem] text-ink-2">{labels.reviewLead ?? U('reviewLead')}</p>
         <dl className="js-rise mt-10 grid gap-2.5">
           {rows.map((r) => (
@@ -679,7 +679,7 @@ export default function FlowForm({
     body = (
       <>
         <img src="/brand/mascot.webp" alt="" width="494" height="483" className="js-rise js-mascot mb-8 w-36 lg:hidden" />
-        <h1 tabIndex={-1} className="js-rise t-headline max-w-[18ch] outline-none">
+        <h1 tabIndex={-1} className="js-rise t-headline max-w-[18ch] text-head outline-none">
           {name ? <T k="flowUi.successTitleName" fb={c.successTitleName.replace('{name}', name)} /> : U('successTitle')}
         </h1>
         <p className="js-rise t-lead mt-5 max-w-[38rem] text-ink-2">{U('successLead')}</p>

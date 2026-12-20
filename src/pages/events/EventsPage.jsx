@@ -1,5 +1,6 @@
 import { useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { PageHero } from '../../brand/kit';
+import { TearCalendar } from '../../brand/heroStages';
 import Page from '../../components/site/Page';
 import Button, { Arrow } from '../../components/ui/Button';
 import { Reveal, SplitText } from '../../components/ui/Reveal';
@@ -41,7 +42,7 @@ const newestFirst = (a, b) => {
 };
 
 /** Opening: badge, title, lead and the two hero figures (all on the old PageHero keys). */
-function Opening({ count, c }) {
+function Opening({ count, c, items = [] }) {
   const { t, tr, lang, isEditing } = useT();
   const ep = t.eventsPage || {};
   const title = tr('eventsPage.hero.title', ep.title);
@@ -53,19 +54,14 @@ function Opening({ count, c }) {
       word={lang === 'fr' ? 'live' : 'live'}
       tags={lang === 'fr' ? ['#événements', '#communauté'] : ['#events', '#community']}
       lead={<T ck={`${lang}.eventsPage.hero.subtitle`} fb={ep.subtitle} as="p" />}
+      stage={<TearCalendar items={items} lang={lang} />}
       editable={<T ck={`${lang}.eventsPage.hero.title`} fb={ep.title} as="h1" className="t-display" />}
     >
       <T ck={`${lang}.eventsPage.hero.badge`} fb={ep.badge} as="p" className="sr-only" />
-      <dl className="grid w-full grid-cols-2 gap-4">
-        <div className="rounded-[var(--r-card)] bg-paper-2 p-5 md:p-6">
-          <dt className="t-small text-ink-3"><T ck={`${lang}.eventsPage.hero.stats.0.label`} fb={c.statEvents} /></dt>
-          <dd className="mt-3 font-[family-name:var(--font-display)] text-[clamp(2.2rem,3.6vw,3.4rem)] font-extrabold tracking-[-0.05em] leading-none tabular text-head"><T ck={`${lang}.eventsPage.hero.stats.0.value`} fb={`${count}+`} /></dd>
-        </div>
-        <div className="rounded-[var(--r-card)] bg-paper-2 p-5 md:p-6">
-          <dt className="t-small text-ink-3"><T ck={`${lang}.eventsPage.hero.stats.1.label`} fb={c.statImpactLabel} /></dt>
-          <dd className="mt-3 font-[family-name:var(--font-display)] text-[clamp(1.6rem,2.6vw,2.4rem)] font-extrabold tracking-[-0.05em] leading-none text-head"><T ck={`${lang}.eventsPage.hero.stats.1.value`} fb={c.statImpactValue} /></dd>
-        </div>
-      </dl>
+      <p className="flex items-baseline gap-3 rounded-full bg-paper-2 py-2.5 pl-3 pr-5">
+        <span className="rounded-full bg-head px-3 py-1 text-[1rem] font-extrabold tabular text-white dark:text-[#0b1824]"><T ck={`${lang}.eventsPage.hero.stats.0.value`} fb={`${count}+`} /></span>
+        <span className="text-[0.95rem] font-semibold text-ink"><T ck={`${lang}.eventsPage.hero.stats.0.label`} fb={c.statEvents} /></span>
+      </p>
     </PageHero>
   );
 }
@@ -355,7 +351,7 @@ export default function EventsPage() {
 
   return (
     <Page title={tr('eventsPage.metaTitle', c.metaTitle)} description={tr('eventsPage.metaDesc', c.metaDesc)}>
-      <Opening count={articles.length} c={c} />
+      <Opening count={articles.length} c={c} items={items} />
       <Strips items={[...upcoming, ...past]} onOpen={setOpenIdx} c={c} />
       <Upcoming upcoming={upcoming} onOpen={setOpenIdx} c={c} />
       <Archive past={past} onOpen={setOpenIdx} c={c} />

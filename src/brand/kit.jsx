@@ -185,20 +185,22 @@ export function useBrandMotion(root, deps = []) {
  * The opening of every inner page, like the home page's: a short line saying what it is,
  * a very large blue title, the lead under it, an optional slot, and a hand-drawn mark.
  */
-export function PageHero({ title, lead, eyebrow, editable, children, className = '' }) {
+export function PageHero({ title, lead, eyebrow, editable, children, stage, className = '' }) {
   const root = useRef(null);
   useBrandMotion(root, [title]);
   return (
-    <header ref={root} className={`shell relative pb-[clamp(56px,7vw,110px)] pt-[calc(var(--nav-h)+clamp(64px,9vw,150px))] ${className}`}>
-      <div className="grid gap-10 lg:grid-cols-12 lg:items-end lg:gap-[var(--gap)]">
-        <div className="lg:col-span-8">
+    <header ref={root} className={`shell relative pb-[clamp(56px,7vw,110px)] pt-[calc(var(--nav-h)+clamp(48px,7vw,120px))] ${className}`}>
+      <div className={`grid gap-12 lg:grid-cols-12 lg:gap-[var(--gap)] ${stage ? 'lg:items-center' : 'lg:items-end'}`}>
+        <div className={stage ? 'lg:col-span-6' : 'lg:col-span-8'}>
           {eyebrow && <Eyebrow className="mb-5">{eyebrow}</Eyebrow>}
           <Headline as="h1" text={title} editable={editable} className="t-display max-w-[13ch]" />
           {lead && <div data-rise className="t-lead mt-8 max-w-[44ch] text-ink">{lead}</div>}
+          {stage && children && <div data-rise className="mt-8 flex flex-wrap items-center gap-4">{children}</div>}
         </div>
-        {children && <div data-rise className="flex flex-col items-start gap-6 lg:col-span-4 lg:pb-3">{children}</div>}
+        {stage && <div className="relative lg:col-span-6">{stage}</div>}
+        {!stage && children && <div data-rise className="flex flex-col items-start gap-6 lg:col-span-4 lg:pb-3">{children}</div>}
       </div>
-      <Doodle kind="spark" className="absolute right-[6%] top-[calc(var(--nav-h)+48px)] hidden w-[clamp(44px,4vw,64px)] lg:block" />
+      {!stage && <Doodle kind="spark" className="absolute right-[6%] top-[calc(var(--nav-h)+48px)] hidden w-[clamp(44px,4vw,64px)] lg:block" />}
     </header>
   );
 }

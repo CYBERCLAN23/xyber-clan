@@ -1,5 +1,6 @@
 import { useCallback, useId, useMemo, useRef, useState } from 'react';
 import { PageHero, wordCount } from '../../brand/kit';
+import { SpeakerSpotlight } from '../../brand/heroStages';
 import Page from '../../components/site/Page';
 import Button from '../../components/ui/Button';
 import { Reveal, Words } from '../../components/ui/Reveal';
@@ -38,6 +39,7 @@ function TitleLine({ k, className }) {
 function Intro() {
   const root = useRef(null);
   const { isEditing, tr, lang } = useT();
+  const people = useSpeakers().map((s) => ({ name: s.fb.name, role: s.fb.role, image: s.image }));
   return (
     <div ref={root}>
       <PageHero
@@ -47,6 +49,7 @@ function Intro() {
         word={lang === 'fr' ? 'voix' : 'voices'}
         tags={lang === 'fr' ? ['#speakers', '#scène'] : ['#speakers', '#onstage']}
         lead={<T k="speakersPage.subtitle" as="p" />}
+        stage={<SpeakerSpotlight people={people} lang={lang} />}
         editable={(
           <h1 className="t-display">
             <TitleLine k="speakersPage.title" className="block" />
