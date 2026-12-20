@@ -13,13 +13,14 @@ export const LanguageProvider = ({ children }) => {
             window.history.replaceState(window.history.state, '', url.pathname + url.search + url.hash);
             return fromUrl;
         }
-        const saved = localStorage.getItem('xyber_lang');
+        let saved = null;
+        try { saved = localStorage.getItem('xyber_lang'); } catch { /* storage blocked */ }
         return saved || 'en';
     });
 
     // Update local storage and document lang attribute when language changes
     useEffect(() => {
-        localStorage.setItem('xyber_lang', language);
+        try { localStorage.setItem('xyber_lang', language); } catch { /* storage blocked */ }
         document.documentElement.lang = language;
     }, [language]);
 

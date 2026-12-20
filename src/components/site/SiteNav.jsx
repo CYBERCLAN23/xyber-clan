@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import Logo from '../../brand/Logo';
 import Link from '../ui/Link';
@@ -8,6 +8,9 @@ import { useTheme } from '../../context/ThemeContext';
 import { useLenis } from '../../lib/SmoothScroll';
 import { gsap, useGSAP, ScrollTrigger, EASE, reducedMotion } from '../../lib/motion';
 import { isHolidaySeason } from '../../utils/festive';
+import { SOCIALS } from './SiteFooter';
+import { RoundArrow } from '../../brand/kit';
+import { House, Sparkles, LayoutGrid, Users, Route, CalendarDays, Handshake, Mail } from 'lucide-react';
 
 export const NAV_ITEMS = [
   { id: 'about', to: '/#about' },
@@ -73,126 +76,268 @@ function MenuIcon({ open }) {
   );
 }
 
-export default function SiteNav({ overHero = false }) {
+const MENU_COPY = {
+  en: { open: 'Menu', close: 'Close', write: 'Write to us', call: 'Call us', follow: 'Follow the clan' },
+  fr: { open: 'Menu', close: 'Fermer', write: 'Écrivez-nous', call: 'Appelez-nous', follow: 'Suivez le clan' },
+};
+
+/** One drawn icon per page, shown large beside the link under the pointer. */
+const ICONS = { home: House, about: Sparkles, portfolio: LayoutGrid, team: Users, journey: Route, events: CalendarDays, partners: Handshake, contact: Mail };
+
+/** A small diagonal arrow that nudges out on hover. */
+function Arrow() {
+  return (
+    <svg aria-hidden="true" width="11" height="11" viewBox="0 0 11 11" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" className="opacity-50 transition-[transform,opacity] duration-300 ease-[var(--ease-out)] group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:opacity-100">
+      <path d="M2 9 9 2M3.5 2H9v5.5" />
+    </svg>
+  );
+}
+
+export default function SiteNav() {
   const bar = useRef(null);
   const menu = useRef(null);
+  const toggleBtn = useRef(null);
   const [open, setOpen] = useState(false);
-  const [solid, setSolid] = useState(!overHero);
+  const [mounted, setMounted] = useState(false);
   const { pathname } = useLocation();
   const lenis = useLenis();
   const festive = isHolidaySeason();
+  const { tr, lang } = useT();
+  const copy = MENU_COPY[lang] || MENU_COPY.en;
+  const email = tr('footer.cta.email') || 'contact@xyberclan.dev';
+  const phones = String(tr('footer.cta.phone') || '').split('/').map((p) => p.trim()).filter(Boolean);
+  // The link under the pointer (or keyboard focus); with none, the page you are on.
+  const [peek, setPeek] = useState(null);
+  const here = (MENU_ITEMS.find((m) => m.to === pathname) || MENU_ITEMS[0]).id;
+  const shown = peek || here;
 
-  // Hide on scroll down, show on scroll up; turn solid after leaving the top.
+  // One menu per screen: phones get the bottom pill, large screens the top bar.
+  // Either one ducks away while reading down and returns on the way up.
+  const top = useRef(null);
+  const [scrolled, setScrolled] = useState(false);
   useGSAP(() => {
-    const el = bar.current;
     const st = ScrollTrigger.create({
       start: 0,
       end: 'max',
       onUpdate: (self) => {
         const y = self.scroll();
-        setSolid(!overHero || y > 40);
-        if (reducedMotion()) return;
         const hide = self.direction === 1 && y > 320;
-        gsap.to(el, { yPercent: hide ? -110 : 0, duration: 0.6, ease: EASE.out, overwrite: 'auto' });
+        const d = reducedMotion() ? 0 : 0.6;
+        gsap.to(bar.current, { yPercent: hide ? 170 : 0, duration: d, ease: EASE.out, overwrite: 'auto' });
+        gsap.to(top.current, { yPercent: hide ? -110 : 0, duration: d, ease: EASE.out, overwrite: 'auto' });
+        setScrolled(y > 40);
       },
     });
     return () => st.kill();
-  }, { dependencies: [overHero] });
+  }, []);
 
   useEffect(() => setOpen(false), [pathname]);
+  useEffect(() => { if (open) { setPeek(null); setMounted(true); } }, [open]);
 
-  // Menu open: lock scroll, animate items, Esc to close.
-  useEffect(() => {
-    if (!open) return undefined;
-    lenis?.stop();
-    document.documentElement.style.overflow = 'hidden';
-    const onKey = (e) => e.key === 'Escape' && setOpen(false);
-    window.addEventListener('keydown', onKey);
-    if (!reducedMotion() && menu.current) {
-      gsap.fromTo(menu.current, { clipPath: 'inset(0% 0% 100% 0% round 0px 0px 48px 48px)' }, { clipPath: 'inset(0% 0% 0% 0% round 0px 0px 0px 0px)', duration: 0.9, ease: EASE.inOut });
-      gsap.from(menu.current.querySelectorAll('[data-menu-item]'), { yPercent: 110, duration: 1, ease: EASE.out, stagger: 0.05, delay: 0.25 });
+  // The page drops down like a curtain; on close it rises away, then leaves the DOM.
+  // Layout effect: the drop starts before the first paint, so the open menu never flashes in place.
+  useLayoutEffect(() => {
+    const el = menu.current;
+    if (!mounted || !el) return undefined;
+    if (open) {
+      lenis?.stop();
+      document.documentElement.style.overflow = 'hidden';
+      gsap.set(bar.current, { yPercent: 0 });
+      const ctx = gsap.context(() => {
+        if (reducedMotion()) return;
+        gsap.fromTo(el, { y: 0, yPercent: -100 }, { yPercent: 0, duration: 0.95, ease: EASE.inOut });
+        gsap.fromTo('[data-menu-inner]', { yPercent: 40 }, { yPercent: 0, duration: 0.95, ease: EASE.inOut });
+        gsap.fromTo('[data-menu-item]', { yPercent: 110 }, { yPercent: 0, duration: 1, ease: EASE.out, stagger: 0.045, delay: 0.4 });
+        gsap.fromTo('[data-menu-side]', { y: 24, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.9, ease: EASE.out, stagger: 0.07, delay: 0.55 });
+      }, el);
+      el.querySelector('a, button')?.focus({ preventScroll: true });
+      const onKey = (e) => e.key === 'Escape' && setOpen(false);
+      window.addEventListener('keydown', onKey);
+      return () => {
+        window.removeEventListener('keydown', onKey);
+        // Stop where it is (never snap back to the open state); the next tween carries on from here.
+        ctx.kill();
+      };
     }
-    menu.current?.querySelector('a, button')?.focus();
-    return () => {
+    const done = () => {
+      setMounted(false);
       lenis?.start();
       document.documentElement.style.overflow = '';
-      window.removeEventListener('keydown', onKey);
+      toggleBtn.current?.focus({ preventScroll: true });
     };
-  }, [open, lenis]);
+    if (reducedMotion()) { done(); return undefined; }
+    const tl = gsap.timeline({ onComplete: done })
+      .to(el.querySelectorAll('[data-menu-item]'), { yPercent: -110, duration: 0.45, ease: 'power2.in', stagger: 0.025 }, 0)
+      .to(el.querySelectorAll('[data-menu-side]'), { autoAlpha: 0, y: -12, duration: 0.3, ease: 'power2.in' }, 0)
+      .to(el, { yPercent: -100, duration: 0.8, ease: EASE.inOut }, 0.18);
+    return () => tl.kill();
+  }, [open, mounted, lenis]);
 
   const isActive = (to) => (to.startsWith('/#') ? false : pathname === to);
 
   return (
     <>
       <a href="#main" className="skip-link">Skip to content</a>
+      {/* Large screens: a plain bar at the top; it stays, out of the way while reading down. */}
+      <header
+        ref={top}
+        className={`fixed inset-x-0 top-0 z-[880] hidden transition-[background-color,box-shadow] duration-500 lg:block ${scrolled ? 'bg-paper shadow-[0_10px_30px_-22px_rgba(18,48,79,0.45)]' : 'bg-transparent'}`}
+      >
+        <div className={`shell flex items-center justify-between gap-8 transition-[height] duration-500 ${scrolled ? 'h-[84px]' : 'h-[104px]'}`}>
+          <Link to="/" aria-label="XyberClan home" className="block">
+            <Logo variant="lockup" festive={festive} title="XyberClan" className="h-auto w-[150px]" style={{ '--mark-ink': 'var(--ink)', '--mark-ring': 'var(--paper)' }} />
+          </Link>
+          <nav aria-label="Main" className="flex items-center gap-[clamp(20px,2.4vw,40px)]">
+            <ul className="flex items-center gap-[clamp(18px,2.2vw,36px)]">
+              {NAV_ITEMS.map((item) => {
+                const on = isActive(item.to);
+                return (
+                  <li key={item.id}>
+                    <Link
+                      to={item.to}
+                      aria-current={on ? 'page' : undefined}
+                      className="group relative block py-2 text-[1.02rem] font-semibold tracking-[-0.02em] text-ink"
+                    >
+                      <span aria-hidden="true" className={`absolute inset-x-0 -top-1 h-[2.5px] origin-left rounded-full bg-head transition-transform duration-500 ease-[var(--ease-out)] ${on ? 'scale-x-100' : 'scale-x-0 group-hover:scale-x-100'}`} />
+                      <T k={`nav.${item.id}`} />
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
+            <div className="flex items-center gap-2">
+              <LangSwitch />
+              <ThemeSwitch className="h-10 w-10" />
+            </div>
+            <Link to="/#contact" className="group inline-flex items-center gap-3 text-[1.02rem] font-semibold tracking-[-0.02em] text-ink">
+              <T k="nav.contact" />
+              <RoundArrow className="w-14" />
+            </Link>
+          </nav>
+        </div>
+      </header>
       <header
         ref={bar}
-        className={`fixed inset-x-0 top-0 z-[900] transition-[background-color] duration-500 ease-[var(--ease-out)] ${solid && !open ? 'bg-[color-mix(in_oklab,var(--paper)_86%,transparent)] [backdrop-filter:blur(14px)_saturate(1.5)]' : 'bg-transparent'}`}
+        className={`pointer-events-none fixed inset-x-0 bottom-[max(16px,env(safe-area-inset-bottom))] z-[900] flex justify-center px-4 md:bottom-6 lg:hidden`}
       >
-        <nav aria-label="Main" className="shell flex h-[var(--nav-h)] items-center justify-between gap-6">
-          <Link to="/" aria-label="XyberClan home" className="relative z-[2] flex items-center gap-3">
-            <Logo variant="symbol" festive={festive} decorative className="h-8 w-auto md:h-9" />
-            <Logo variant="wordmark" decorative className="hidden h-[15px] w-auto sm:block" />
+        <nav
+          aria-label="Menu"
+          className="pointer-events-auto flex h-[58px] items-center gap-3 rounded-full bg-[color-mix(in_oklab,var(--paper)_66%,transparent)] py-1.5 pl-4 pr-1.5 text-ink shadow-[0_10px_40px_-14px_rgb(0_0_0/0.4)] ring-1 ring-[color-mix(in_oklab,var(--ink)_9%,transparent)] transition-colors duration-500 [backdrop-filter:blur(18px)_saturate(1.6)]"
+        >
+          <Link to="/" aria-label="XyberClan home" className="flex items-center pr-1">
+            <Logo variant="symbol" festive={festive} decorative className="h-7 w-auto" />
           </Link>
-
-          <ul className="hidden items-center gap-1 lg:flex">
-            {NAV_ITEMS.map((item) => (
-              <li key={item.id}>
-                <Link
-                  to={item.to}
-                  aria-current={isActive(item.to) ? 'page' : undefined}
-                  className="group relative inline-flex h-10 items-center rounded-full px-3.5 text-[0.95rem] text-ink-2 transition-colors hover:text-ink aria-[current=page]:text-ink"
-                >
-                  <T k={`nav.${item.id}`} />
-                  <span aria-hidden="true" className="absolute bottom-1.5 left-1/2 h-[5px] w-[5px] -translate-x-1/2 scale-0 rounded-full bg-blue transition-transform duration-500 ease-[var(--ease-spring)] group-hover:scale-100 group-aria-[current=page]:scale-100" />
-                </Link>
-              </li>
-            ))}
-          </ul>
-
-          <div className="relative z-[2] flex items-center gap-2">
-            <div className="hidden items-center gap-2 md:flex">
-              <LangSwitch />
-              <ThemeSwitch />
-            </div>
-            <div className="hidden sm:block">
-              <Button to="/start-project" size="sm">
-                <T k="nav.getStarted" />
-              </Button>
-            </div>
-            <button
-              type="button"
-              onClick={() => setOpen((v) => !v)}
-              aria-expanded={open}
-              aria-controls="site-menu"
-              aria-label={open ? 'Close menu' : 'Open menu'}
-              className="grid h-11 w-11 place-items-center rounded-full bg-paper-2 text-ink lg:hidden"
-            >
-              <MenuIcon open={open} />
-            </button>
-          </div>
+          <button
+            ref={toggleBtn}
+            type="button"
+            onClick={() => setOpen((v) => !v)}
+            aria-expanded={open}
+            aria-controls="site-menu"
+            className="inline-flex h-11 items-center gap-2.5 rounded-full bg-ink pl-4 pr-3 text-paper transition-transform duration-300 ease-[var(--ease-spring)] active:scale-95"
+          >
+            <span className="text-[0.95rem] font-medium">{open ? copy.close : copy.open}</span>
+            <MenuIcon open={open} />
+          </button>
         </nav>
       </header>
 
-      {open && (
-        <div ref={menu} id="site-menu" role="dialog" aria-modal="true" aria-label="Menu" className="fixed inset-0 z-[850] flex flex-col bg-paper-2 pt-[calc(var(--nav-h)+24px)]" data-lenis-prevent>
-          <ul className="shell flex flex-1 flex-col justify-center gap-1">
-            {MENU_ITEMS.map((item) => (
-              <li key={item.id} className="overflow-hidden">
-                <Link to={item.to} onClick={() => setOpen(false)} data-menu-item className="block py-1 text-[clamp(2.4rem,10vw,4.5rem)] font-semibold leading-[1.02] tracking-[-0.045em] text-ink transition-colors hover:text-accent">
-                  <T k={`nav.${item.id}`} />
-                </Link>
-              </li>
-            ))}
-          </ul>
-          <div className="shell flex flex-wrap items-center justify-between gap-4 pb-8 pt-6">
-            <div className="flex items-center gap-2">
-              <LangSwitch />
-              <ThemeSwitch />
+      {mounted && (
+        <div
+          ref={menu}
+          id="site-menu"
+          role="dialog"
+          aria-modal="true"
+          aria-label={copy.open}
+          data-lenis-prevent
+          className="fixed inset-0 z-[850] overflow-y-auto overscroll-contain bg-paper text-ink"
+        >
+          <div data-menu-inner className="shell flex min-h-full flex-col pb-[120px] pt-[clamp(32px,7svh,80px)]">
+            <div className="grid flex-1 gap-y-14 lg:grid-cols-12 lg:items-center lg:gap-x-[var(--gap)]">
+              <ul
+                className="flex flex-col lg:col-span-5"
+                onMouseLeave={() => setPeek(null)}
+              >
+                {MENU_ITEMS.map((item) => {
+                  const lit = shown === item.id;
+                  return (
+                    <li key={item.id} className="overflow-hidden">
+                      <Link
+                        to={item.to}
+                        onClick={() => setOpen(false)}
+                        onMouseEnter={() => setPeek(item.id)}
+                        onFocus={() => setPeek(item.id)}
+                        data-menu-item
+                        aria-current={isActive(item.to) ? 'page' : undefined}
+                        className={`inline-flex items-baseline gap-4 py-[0.04em] font-[family-name:var(--font-display)] text-[clamp(2.3rem,min(5.4vw,7.2svh),5rem)] font-extrabold leading-[1.08] tracking-[-0.045em] outline-none transition-[color,opacity,transform] lg:leading-[1.04] duration-500 ease-[var(--ease-out)] ${
+                          lit ? 'translate-x-3 text-blue' : 'text-ink'
+                        } ${peek && !lit ? 'opacity-25' : 'opacity-100'}`}
+                      >
+                        <T k={`nav.${item.id}`} />
+                      </Link>
+                    </li>
+                  );
+                })}
+              </ul>
+
+              {/* The page under the pointer, as one large drawn icon: it draws itself in, the last one fades out. */}
+              <div data-menu-side aria-hidden="true" className="relative hidden aspect-[4/5] w-full max-w-[340px] justify-self-center overflow-hidden rounded-[28px] bg-paper-2 lg:col-span-3 lg:col-start-6 lg:block">
+                {MENU_ITEMS.map((item) => {
+                  const Icon = ICONS[item.id];
+                  const lit = shown === item.id;
+                  return (
+                    <Icon
+                      key={item.id}
+                      strokeWidth={0.7}
+                      className={`absolute left-1/2 top-1/2 h-[56%] w-[56%] -translate-x-1/2 -translate-y-1/2 text-accent [&_*]:[stroke-dasharray:120] [&_*]:transition-[stroke-dashoffset] [&_*]:ease-[var(--ease-out)] transition-[opacity,scale,rotate] ease-[var(--ease-out)] ${
+                        lit
+                          ? 'scale-100 rotate-0 opacity-100 duration-700 [&_*]:[stroke-dashoffset:0] [&_*]:duration-[1100ms]'
+                          : 'scale-[0.82] -rotate-6 opacity-0 duration-300 [&_*]:[stroke-dashoffset:120] [&_*]:duration-300'
+                      }`}
+                    />
+                  );
+                })}
+              </div>
+
+              <div className="flex flex-col gap-9 lg:col-span-3 lg:col-start-10">
+                <div data-menu-side>
+                  <Button to="/start-project" size="lg" onClick={() => setOpen(false)}>
+                    <T k="nav.getStarted" />
+                  </Button>
+                </div>
+                <div data-menu-side className="flex flex-col gap-1.5">
+                  <p className="t-small text-ink-3">{copy.write}</p>
+                  <a href={`mailto:${email}`} className="group inline-flex w-fit items-center gap-2 text-[1.3rem] font-medium tracking-[-0.01em] transition-colors hover:text-accent">
+                    {email}
+                    <Arrow />
+                  </a>
+                </div>
+                {phones.length > 0 && (
+                  <div data-menu-side className="flex flex-col gap-1">
+                    <p className="t-small text-ink-3">{copy.call}</p>
+                    {phones.map((p) => (
+                      <a key={p} href={`tel:${p.replace(/\s/g, '')}`} className="w-fit text-[1.05rem] tabular-nums transition-colors hover:text-accent">{p}</a>
+                    ))}
+                  </div>
+                )}
+                <div data-menu-side className="flex flex-col gap-2">
+                  <p className="t-small text-ink-3">{copy.follow}</p>
+                  <ul className="grid grid-cols-2 gap-x-6 gap-y-1">
+                    {SOCIALS.map((s) => (
+                      <li key={s.label}>
+                        <a href={s.url} target="_blank" rel="noopener noreferrer" className="group inline-flex items-center gap-1.5 text-[1rem] text-ink-2 transition-colors hover:text-ink">
+                          {s.label}
+                          <Arrow />
+                        </a>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+                <div data-menu-side className="flex items-center gap-2">
+                  <LangSwitch />
+                  <ThemeSwitch />
+                </div>
+              </div>
             </div>
-            <Button to="/start-project" onClick={() => setOpen(false)}>
-              <T k="nav.getStarted" />
-            </Button>
           </div>
         </div>
       )}

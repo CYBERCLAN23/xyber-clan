@@ -1,4 +1,5 @@
 import { useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { PageHero } from '../../brand/kit';
 import Page from '../../components/site/Page';
 import Button from '../../components/ui/Button';
 import { SplitText, Reveal } from '../../components/ui/Reveal';
@@ -84,7 +85,7 @@ function ProjectCard({ project, span, hidden, onOpen, c }) {
 function Work({ c }) {
   const root = useRef(null);
   const flipState = useRef(null);
-  const { isEditing } = useT();
+  const { isEditing, tr, lang } = useT();
   const [active, setActive] = useState('All');
   const [open, setOpen] = useState(null);
 
@@ -155,19 +156,18 @@ function Work({ c }) {
 
   return (
     <div ref={root}>
-      <header className="shell pt-[calc(var(--nav-h)+clamp(56px,9vw,150px))] pb-[clamp(48px,6vw,96px)]">
-        <div className="grid gap-8 lg:grid-cols-12 lg:items-end lg:gap-[var(--gap)]">
-          <SplitText k="portfolioPage.title" as="h1" immediate delay={0.15} className="t-display lg:col-span-7" />
-          <div className="flex flex-col gap-10 lg:col-span-5 lg:pb-3">
-            <Reveal delay={0.5}>
-              <T k="portfolioPage.subtitle" as="p" className="t-lead text-ink-2" />
-            </Reveal>
-            <div data-filters>
-              <Filters active={active} onPick={pick} c={c} />
-            </div>
-          </div>
-        </div>
-      </header>
+      <PageHero
+        eyebrow={lang === 'fr' ? 'Nos réalisations' : 'Our work'}
+        title={tr('portfolioPage.title')}
+        accent={1}
+        word={lang === 'fr' ? 'projets' : 'work'}
+        tags={lang === 'fr' ? ['#réalisations', '#livré'] : ['#ourwork', '#shipped']}
+        lead={<T k="portfolioPage.subtitle" as="p" />}
+        editable={<T k="portfolioPage.title" as="h1" className="t-display" />}
+      />
+      <div data-filters className="shell pb-[clamp(40px,5vw,72px)] pt-[clamp(48px,6vw,88px)]">
+        <Filters active={active} onPick={pick} c={c} />
+      </div>
 
       <section aria-label={c.projects(visible.length)} className="shell pb-[var(--section)]">
         <p className="sr-only" aria-live="polite">{c.projects(visible.length)}</p>

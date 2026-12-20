@@ -45,7 +45,7 @@ const initialContent = {
       subtitle: 'Professional digital solutions for ambitious businesses and individuals.',
     },
     footer: {
-      email: 'xyberclandev@gmail.com',
+      email: 'contact@xyberclan.dev',
       emailLabel: 'EMAIL US',
       phoneLabel: 'CALL US',
       phone: '+237 6 54 26 94 88 / +237 6 96 81 43 91',

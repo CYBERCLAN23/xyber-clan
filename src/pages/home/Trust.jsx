@@ -1,119 +1,197 @@
 import { useRef } from 'react';
-import { Reveal, Words } from '../../components/ui/Reveal';
 import { T, useT } from '../../lib/content';
-import { gsap, useGSAP, EASE, reducedMotion } from '../../lib/motion';
+import Button from '../../components/ui/Button';
+import Link from '../../components/ui/Link';
+import { gsap, useGSAP, reducedMotion } from '../../lib/motion';
+import { Doodle, Eyebrow, Headline, useBrandMotion } from '../../brand/kit';
 import { partners, trustCopy } from './trustData';
 
-const STATS = ['stat1', 'stat2', 'stat3'];
+const COPY = {
+  en: {
+    eyebrow: 'Our partners & sponsors',
+    title: 'Thank you for believing in us.',
+    lead: 'Each of these organisations opened a door for us. So we wrote them a card. Drag them around.',
+    dear: 'Thank you,',
+    note: 'for opening a door for us.',
+    sign: 'The XyberClan team',
+    join: 'Become a partner',
+    all: 'Meet our partners',
+  },
+  fr: {
+    eyebrow: 'Nos partenaires & sponsors',
+    title: 'Merci de croire en nous.',
+    lead: 'Chacune de ces organisations nous a ouvert une porte. Alors nous leur avons écrit une carte. Déplacez-les.',
+    dear: 'Merci,',
+    note: 'de nous avoir ouvert une porte.',
+    sign: 'L’équipe XyberClan',
+    join: 'Devenir partenaire',
+    all: 'Voir nos partenaires',
+  },
+};
 
-function PartnerChip({ p, hidden, visit }) {
+/* Where each postcard lands on the table (large screens), and its tilt. */
+const SPOTS = [
+  { left: '2%', top: 40, rot: -6 },
+  { left: '34%', top: 0, rot: 4 },
+  { left: '66%', top: 50, rot: -3 },
+  { left: '8%', top: 330, rot: 3 },
+  { left: '39%', top: 300, rot: -5 },
+  { left: '70%', top: 350, rot: 6 },
+];
+
+/** The stamp: the partner's logo inside a scalloped white frame. */
+function Stamp({ logo }) {
   return (
-    <a
-      href={p.url}
-      target="_blank"
-      rel="noopener noreferrer"
-      tabIndex={hidden ? -1 : undefined}
-      aria-label={hidden ? undefined : `${visit} ${p.name}`}
-      data-cursor="Open"
-      className="group flex h-[clamp(84px,8vw,116px)] shrink-0 items-center gap-5 rounded-full bg-paper-2 pl-[clamp(12px,1vw,16px)] pr-[clamp(28px,3vw,48px)] transition-colors duration-500 ease-[var(--ease-out)] hover:bg-paper-3"
-    >
-      {p.logo ? (
-        <span className="grid aspect-square h-[calc(100%-24px)] place-items-center overflow-hidden rounded-full bg-white">
-          <img src={p.logo} alt="" loading="lazy" decoding="async" className="h-[86%] w-[86%] object-contain" />
-        </span>
-      ) : (
-        <span aria-hidden="true" className="ml-[clamp(16px,2vw,32px)]" />
-      )}
-      <span className="t-title whitespace-nowrap">{p.name}</span>
-      <svg viewBox="0 0 16 16" aria-hidden="true" className="h-4 w-4 -translate-x-1 text-accent opacity-0 transition-all duration-500 ease-[var(--ease-out)] group-hover:translate-x-0 group-hover:opacity-100">
-        <path d="M4.5 11.5 11.5 4.5M5.5 4.5h6v6" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
-      </svg>
-    </a>
+    <span className="relative block h-[84px] w-[72px] shrink-0 bg-white p-[6px] [mask:radial-gradient(circle_at_center,#000_62%,transparent_64%)_-4px_-4px/8px_8px,linear-gradient(#000,#000)_4px_4px/calc(100%-8px)_calc(100%-8px)_no-repeat] [mask-composite:add]">
+      <span className="grid h-full w-full place-items-center bg-paper">
+        <img src={logo} alt="" loading="lazy" decoding="async" className="h-[70%] w-[70%] object-contain" />
+      </span>
+    </span>
   );
 }
 
-/** Trusted by: the partners pass by, the numbers stand, then the network statement. */
+/** The postmark: a ring of text and three wavy cancel lines. */
+function Postmark({ id }) {
+  return (
+    <svg viewBox="0 0 150 90" aria-hidden="true" className="pointer-events-none absolute right-[52px] top-3 w-[120px] text-head/70">
+      <defs><path id={id} d="M45 45 m-30 0 a30 30 0 1 1 60 0 a30 30 0 1 1 -60 0" /></defs>
+      <circle cx="45" cy="45" r="36" fill="none" stroke="currentColor" strokeWidth="2" />
+      <text fontSize="9.5" fontWeight="800" letterSpacing="1.5" fill="currentColor"><textPath href={`#${id}`}>XYBERCLAN · CAMEROON ·</textPath></text>
+      <text x="45" y="49" textAnchor="middle" fontSize="12" fontWeight="800" fill="currentColor">2026</text>
+      {[36, 46, 56].map((y) => <path key={y} d={`M84 ${y} q8 -6 16 0 t16 0 t16 0 t16 0`} fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />)}
+    </svg>
+  );
+}
+
+function Postcard({ p, i, copy, visit }) {
+  const spot = SPOTS[i % SPOTS.length];
+  return (
+    <li
+      data-card
+      className="w-[min(86vw,380px)] shrink-0 snap-center lg:absolute lg:left-[var(--l)] lg:top-[var(--t)] lg:w-[min(30%,400px)]"
+      style={{ '--l': spot.left, '--t': `${spot.top}px`, '--r': `${spot.rot}deg` }}
+    >
+      <div data-lift className="relative flex aspect-[3/2] cursor-grab flex-col justify-between overflow-hidden rounded-[18px] bg-paper-2 p-6 shadow-[0_26px_50px_-28px_rgba(18,48,79,0.55)] active:cursor-grabbing lg:[rotate:var(--r)]">
+        <Postmark id={`pm-${i}`} />
+        <div className="flex items-start justify-between gap-4">
+          <p className="pt-1 text-[clamp(1.6rem,2vw,2rem)] font-extrabold leading-[1] tracking-[-0.045em] text-ink">
+            {copy.dear}
+            <span className="mt-1 block text-head">{p.name}</span>
+          </p>
+          <Stamp logo={p.logo} />
+        </div>
+        <div className="flex items-end justify-between gap-4">
+          <p className="max-w-[20ch] text-[0.98rem] leading-snug text-ink">
+            {copy.note}
+            <span className="mt-2 block text-[0.85rem] font-bold text-ink-2">— {copy.sign}</span>
+          </p>
+          <a
+            href={p.url}
+            target="_blank"
+            rel="noopener noreferrer"
+            draggable={false}
+            aria-label={`${visit} ${p.name}`}
+            className="shrink-0 rounded-full bg-paper px-3.5 py-2 text-[0.82rem] font-bold text-ink transition-colors hover:bg-head hover:text-white"
+          >
+            {visit} ↗
+          </a>
+        </div>
+      </div>
+    </li>
+  );
+}
+
+/**
+ * Partners: a thank-you. A postcard for each partner, their logo as the stamp, scattered on
+ * the table. On large screens the cards can be picked up and moved around.
+ */
 export default function Trust() {
   const { lang, tr, isEditing } = useT();
-  const copy = trustCopy[lang] || trustCopy.en;
+  const copy = COPY[lang] || COPY.en;
+  const visit = (trustCopy[lang] || trustCopy.en).visit;
   const root = useRef(null);
-  const text = tr('trust.transitionText', copy.transitionText);
+  useBrandMotion(root, [lang]);
 
   useGSAP(() => {
-    if (isEditing || reducedMotion()) return undefined;
-    const q = (s) => root.current.querySelector(s);
+    if (isEditing) return undefined;
+    const cards = [...root.current.querySelectorAll('[data-card]')];
+    if (!reducedMotion()) {
+      gsap.from(cards, {
+        y: 160, rotate: (k) => (k % 2 ? 18 : -18), autoAlpha: 0, duration: 1.1, ease: 'back.out(1.3)', stagger: 0.09,
+        scrollTrigger: { trigger: root.current.querySelector('[data-table]'), start: 'top 80%', once: true },
+      });
+    }
 
-    // Marquee: glides; slows to a stop under the pointer or keyboard focus.
-    const strip = q('[data-strip]');
-    const loop = gsap.to(q('[data-track]'), { xPercent: -50, ease: 'none', duration: 46, repeat: -1 });
-    const slow = () => gsap.to(loop, { timeScale: 0, duration: 0.8, ease: EASE.soft, overwrite: true });
-    const go = () => gsap.to(loop, { timeScale: 1, duration: 0.8, ease: EASE.soft, overwrite: true });
-    strip.addEventListener('pointerenter', slow);
-    strip.addEventListener('pointerleave', go);
-    strip.addEventListener('focusin', slow);
-    strip.addEventListener('focusout', go);
-
-    // Statement: lines rise out of their masks as the page moves; the spark runs underneath.
-    const words = root.current.querySelectorAll('[data-statement] .xc-word');
-    gsap.timeline({ scrollTrigger: { trigger: q('[data-statement]'), start: 'top 82%', end: 'bottom 52%', scrub: 0.7 } })
-      .fromTo(words, { yPercent: 105, opacity: 0.2 }, { yPercent: 0, opacity: 1, stagger: 0.06, ease: 'none' }, 0)
-      .fromTo(q('[data-spark]'), { scaleX: 0 }, { scaleX: 1, ease: 'none' }, 0);
-
-    return () => {
-      strip.removeEventListener('pointerenter', slow);
-      strip.removeEventListener('pointerleave', go);
-      strip.removeEventListener('focusin', slow);
-      strip.removeEventListener('focusout', go);
-    };
-  }, { scope: root, dependencies: [isEditing, lang, text] });
-
-  const still = isEditing || (typeof window !== 'undefined' && reducedMotion());
+    const mm = gsap.matchMedia();
+    mm.add('(min-width: 1024px)', () => {
+      let z = 10;
+      const offs = cards.map((card) => {
+        let sx = 0; let sy = 0; let ox = 0; let oy = 0; let moved = false; let id = null;
+        const lift = card.querySelector('[data-lift]');
+        const down = (e) => {
+          if (e.target.closest('a')) return;
+          id = e.pointerId;
+          card.setPointerCapture(id);
+          sx = e.clientX; sy = e.clientY;
+          ox = gsap.getProperty(card, 'x'); oy = gsap.getProperty(card, 'y');
+          moved = false;
+          card.style.zIndex = String((z += 1));
+          gsap.to(lift, { scale: 1.04, duration: 0.25, ease: 'power2.out' });
+        };
+        const move = (e) => {
+          if (e.pointerId !== id) return;
+          const dx = e.clientX - sx; const dy = e.clientY - sy;
+          if (Math.abs(dx) + Math.abs(dy) > 4) moved = true;
+          gsap.set(card, { x: ox + dx, y: oy + dy });
+          gsap.to(card, { rotate: gsap.utils.clamp(-10, 10, dx * 0.04), duration: 0.3, overwrite: 'auto' });
+        };
+        const up = (e) => {
+          if (e.pointerId !== id) return;
+          id = null;
+          gsap.to(lift, { scale: 1, duration: 0.5, ease: 'back.out(2)' });
+          gsap.to(card, { rotate: 0, duration: 0.8, ease: 'elastic.out(1, 0.45)' });
+          if (moved) e.preventDefault();
+        };
+        card.addEventListener('pointerdown', down);
+        card.addEventListener('pointermove', move);
+        card.addEventListener('pointerup', up);
+        card.addEventListener('pointercancel', up);
+        return () => {
+          card.removeEventListener('pointerdown', down);
+          card.removeEventListener('pointermove', move);
+          card.removeEventListener('pointerup', up);
+          card.removeEventListener('pointercancel', up);
+        };
+      });
+      return () => offs.forEach((off) => off());
+    });
+    return () => mm.revert();
+  }, { scope: root, dependencies: [isEditing] });
 
   return (
-    <section ref={root} aria-labelledby="trust-title" className="pb-[var(--section)]">
-      <div className="shell grid gap-y-10 lg:grid-cols-12 lg:gap-x-[var(--gap)]">
-        <T id="trust-title" k="trust.title" fb={copy.title} as="h2" className="t-small text-ink-3 lg:col-span-3 lg:pt-3" />
-        <Reveal as="dl" className="grid grid-cols-3 gap-[var(--gap)] lg:col-span-9">
-          {STATS.map((s) => (
-            <div key={s} className="flex flex-col gap-2">
-              <dt className="t-small order-2 text-ink-2"><T k={`trust.${s}.label`} fb={copy[s].label} /></dt>
-              <dd className="order-1 m-0 text-[clamp(2rem,4.4vw,4.5rem)] font-semibold leading-none tracking-[-0.04em] tabular">
-                <T k={`trust.${s}.value`} fb={copy[s].value} />
-              </dd>
-            </div>
-          ))}
-        </Reveal>
-      </div>
-
-      {/* Partner marquee: full bleed; the copy is aria-hidden and out of the tab order. */}
-      <div data-strip className="mt-[clamp(48px,6vw,96px)] overflow-hidden">
-        {still ? (
-          <ul className="shell flex flex-wrap gap-3">
-            {partners.map((p) => <li key={p.name}><PartnerChip p={p} visit={copy.visit} /></li>)}
-          </ul>
-        ) : (
-          <div data-track className="flex w-max">
-            {[0, 1].map((copyIdx) => (
-              <ul key={copyIdx} aria-hidden={copyIdx === 1 ? true : undefined} className="flex shrink-0 gap-3 pr-3">
-                {partners.map((p) => <li key={p.name}><PartnerChip p={p} hidden={copyIdx === 1} visit={copy.visit} /></li>)}
-              </ul>
-            ))}
-          </div>
-        )}
-      </div>
-
-      {/* The network statement. In edit mode it is plain, clickable text. */}
-      <div className="shell mt-[var(--section)] grid gap-y-6 lg:grid-cols-12 lg:gap-x-[var(--gap)]">
-        <T k="trust.network" fb={copy.network} as="p" className="t-small text-ink-3 lg:col-span-3 lg:pt-4" />
-        <div data-statement className="lg:col-span-9">
-          {isEditing ? (
-            <T k="trust.transitionText" fb={copy.transitionText} as="p" className="t-headline" />
-          ) : (
-            <p className="t-headline"><Words text={text} /></p>
-          )}
-          <span aria-hidden="true" className="mt-8 block h-3 w-[min(320px,60%)] overflow-hidden rounded-full">
-            <span data-spark className="block h-full w-full origin-left rounded-full" style={{ background: 'linear-gradient(90deg, transparent, var(--brand-cyan))' }} />
+    <section ref={root} aria-labelledby="trust-title" className="overflow-hidden py-[clamp(80px,10vw,160px)]">
+      <div className="shell">
+        <div className="mx-auto flex max-w-[52rem] flex-col items-center text-center">
+          <span className="mb-6 block w-[clamp(52px,5vw,72px)]">
+            <Doodle kind="heart" className="w-full text-head" />
           </span>
+          <Eyebrow>{copy.eyebrow}</Eyebrow>
+          <Headline
+            id="trust-title"
+            text={tr('trust.thanksTitle', copy.title)}
+            className="t-display mt-5 max-w-[14ch]"
+            editable={<T id="trust-title" k="trust.thanksTitle" fb={copy.title} as="h2" className="t-display mt-5" />}
+          />
+          <T data-rise k="trust.thanksLead" fb={copy.lead} as="p" className="t-lead mt-7 max-w-[42ch] text-ink" />
+        </div>
+
+        <ul data-table className="relative -mx-[var(--margin)] mt-[clamp(48px,6vw,90px)] flex snap-x snap-mandatory gap-5 overflow-x-auto px-[var(--margin)] pb-8 pt-4 [scrollbar-width:none] lg:mx-auto lg:block lg:h-[640px] lg:max-w-[1400px] lg:overflow-visible lg:p-0 [&::-webkit-scrollbar]:hidden">
+          {partners.map((p, i) => <Postcard key={p.name} p={p} i={i} copy={copy} visit={visit} />)}
+        </ul>
+
+        <div data-rise className="mt-[clamp(32px,4vw,56px)] flex flex-wrap items-center justify-center gap-x-8 gap-y-4">
+          <Button to="/partners/apply">{copy.join}</Button>
+          <Link to="/partners" className="text-[1rem] font-semibold text-ink underline decoration-head decoration-2 underline-offset-[6px] transition-colors hover:text-head">{copy.all}</Link>
         </div>
       </div>
     </section>

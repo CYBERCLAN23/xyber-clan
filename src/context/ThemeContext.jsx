@@ -6,7 +6,9 @@ export const ThemeProvider = ({ children }) => {
     const [theme, setTheme] = useState(() => {
         // Check localStorage first, then fall back to system preference
         if (typeof window !== 'undefined') {
-            const stored = localStorage.getItem('xyberclan-theme-v2');
+            // Storage can be blocked (private mode, the site shown in another page's frame): fall back.
+            let stored = null;
+            try { stored = localStorage.getItem('xyberclan-theme-v2'); } catch { /* blocked */ }
             if (stored) return stored;
             // Respect OS dark/light preference for first-time visitors
             const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
@@ -24,7 +26,7 @@ export const ThemeProvider = ({ children }) => {
         } else {
             document.documentElement.classList.remove('dark');
         }
-        localStorage.setItem('xyberclan-theme-v2', theme);
+        try { localStorage.setItem('xyberclan-theme-v2', theme); } catch { /* blocked */ }
     }, [isDark, theme]);
 
     const toggleTheme = useCallback((e) => {

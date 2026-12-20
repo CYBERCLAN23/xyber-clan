@@ -1,213 +1,180 @@
-import { useState, useId, useRef } from 'react';
-import { G } from '../../brand/geometry';
+import { useRef } from 'react';
 import { Img, T, useT } from '../../lib/content';
-import { SplitText } from '../../components/ui/Reveal';
-import Button from '../../components/ui/Button';
 import Link from '../../components/ui/Link';
-import { gsap, useGSAP, EASE, reducedMotion, finePointer } from '../../lib/motion';
+import Logo from '../../brand/Logo';
+import { gsap, ScrollTrigger, useGSAP, reducedMotion } from '../../lib/motion';
+import { Eyebrow, Headline, RoundArrow, useBrandMotion } from '../../brand/kit';
+import { isHolidaySeason } from '../../utils/festive';
 import { teamMembers, roleOf, FACES } from './teamTeaserData';
-import { useCMS } from '../../context/CMSContext';
 
-// The clan figure (body + head) in the master space, framed with a little air.
-const BOX = { x: 1592, y: 566, w: 422, h: 358 };
-const toBox = `scale(${1 / BOX.w} ${1 / BOX.h}) translate(${-BOX.x} ${-BOX.y})`;
+const COPY = {
+  en: { eyebrow: 'Our team', all: 'Meet the whole team', clan: 'Clan member', access: 'All access' },
+  fr: { eyebrow: 'Notre équipe', all: 'Toute l’équipe', clan: 'Membre du clan', access: 'Accès total' },
+};
 
-/** clipPath (object bounding box units) cut from the mark's body and head. */
-function FigureClip({ id }) {
+/* Each lanyard has its own length and each badge its own resting tilt, like a real rail. */
+const DROP = [64, 104, 78, 118, 70, 96, 86, 112, 74, 100];
+const TILT = [-3, 2, -1.5, 3, -2.5, 1.5, -2, 2.5, -1, 2];
+
+/** A decorative barcode, different for every badge. */
+function Barcode({ seed }) {
+  const bars = Array.from({ length: 22 }, (_, i) => 1 + ((seed * 7 + i * 13) % 4));
+  let x = 0;
   return (
-    <svg width="0" height="0" className="absolute" aria-hidden="true" focusable="false">
-      <defs>
-        <clipPath id={id} clipPathUnits="objectBoundingBox">
-          <path d={G.body} transform={toBox} />
-          <ellipse cx={G.head.cx} cy={G.head.cy} rx={G.head.rx} ry={G.head.ry} transform={`${toBox} ${G.head.transform}`} />
-        </clipPath>
-      </defs>
+    <svg viewBox="0 0 100 24" preserveAspectRatio="none" aria-hidden="true" className="h-6 w-full text-ink">
+      {bars.map((w, i) => {
+        const r = <rect key={i} x={x} y="0" width={w * 0.9} height="24" fill="currentColor" />;
+        x += w * 0.9 + 1.6;
+        return r;
+      })}
     </svg>
   );
 }
 
-// The head's centre inside the figure box, as fractions.
-const HEAD_X = (G.head.cx - BOX.x) / BOX.w;
-const HEAD_Y = (G.head.cy - BOX.y) / BOX.h;
-const BOX_RATIO = BOX.w / BOX.h;
-
-/** Size and place a portrait so its face lands in the head, without leaving gaps. */
-function frame([fx, fy, fw, iw, ih]) {
-  const ar = ih / iw;
-  const sharp = Math.max(1, iw / 270); // do not blow small pictures up past this
-  const s = Math.max(1, 1 / (BOX_RATIO * ar), Math.min(0.3 / fw, sharp));
-  const h = s * BOX_RATIO * ar;
-  const left = Math.min(0, Math.max(1 - s, HEAD_X - fx * s));
-  const top = Math.min(0, Math.max(1 - h, HEAD_Y - fy * h));
-  const pc = (v) => `${(v * 100).toFixed(2)}%`;
-  return { position: 'absolute', width: pc(s), height: pc(h), left: pc(left), top: pc(top), maxWidth: 'none' };
+/** The strap and the clip a badge hangs from. */
+function Lanyard({ drop }) {
+  return (
+    <span aria-hidden="true" className="flex flex-col items-center">
+      <span className="block w-[10px] rounded-b-sm bg-head" style={{ height: drop }} />
+      <span className="-mt-1 block h-5 w-9 rounded-md bg-ink-3 ring-4 ring-inset ring-ink-2/40" />
+    </span>
+  );
 }
 
-function Member({ m, clipId }) {
+/** One member as an access badge. */
+function Badge({ m, i, copy, festive }) {
   const { lang } = useT();
-  const { isEditing, getContent } = useCMS();
-  const role = roleOf(m.key, lang);
-  // Only frame the original pictures; a replaced picture is simply cropped to fill.
-  const original = getContent(`en.team.${m.key}.image`, m.image) === m.image;
-  // Replaced pictures: once loaded, frame them as a typical portrait (face upper-centre).
-  const [dims, setDims] = useState(null);
-  const face = original ? FACES[m.key] : dims && [0.5, 0.3, 0.34, dims[0], dims[1]];
-  const framed = !isEditing && Boolean(face);
+  const face = FACES[m.key];
   return (
-    <li data-member className="w-[clamp(232px,24vw,360px)] shrink-0 snap-start">
-      <Link
-        to="/team"
-        data-cursor="View"
-        draggable={false}
-        className="group block rounded-card outline-offset-8"
-      >
-        <div className="relative aspect-[422/358] transition-transform duration-700 ease-[var(--ease-spring)] group-hover:-translate-y-2 group-focus-visible:-translate-y-2">
-          <div className="absolute inset-0 overflow-hidden bg-paper-2" style={{ clipPath: `url(#${clipId})` }}>
-            <Img
-              ck={`en.team.${m.key}.image`}
-              src={m.image}
-              alt={m.name}
-              draggable={false}
-              style={framed ? frame(face) : undefined}
-              onLoad={original ? undefined : (e) => setDims([e.currentTarget.naturalWidth || 400, e.currentTarget.naturalHeight || 500])}
-              className={`${framed ? '' : 'h-full w-full object-cover'} select-none`}
-              imageClassName="grayscale transition-[filter,transform] duration-700 ease-[var(--ease-out)] group-hover:scale-[1.04] group-hover:grayscale-0 group-focus-visible:scale-[1.04] group-focus-visible:grayscale-0"
-            />
-          </div>
-          {/* The ring that separates head from body, as in the mark. */}
-          <svg viewBox={`${BOX.x} ${BOX.y} ${BOX.w} ${BOX.h}`} preserveAspectRatio="none" className="pointer-events-none absolute inset-0 h-full w-full" aria-hidden="true">
-            <ellipse cx={G.head.cx} cy={G.head.cy} rx={G.head.rx} ry={G.head.ry} transform={G.head.transform} fill="none" stroke="var(--paper)" strokeWidth="18" />
-          </svg>
-        </div>
-        <p className="mt-5 text-[1.25rem] font-semibold leading-[1.2] tracking-[-0.02em] transition-colors duration-300 group-hover:text-accent">{m.name}</p>
-        <p className="t-small mt-1.5 max-w-[32ch] text-ink-2">{role}</p>
-      </Link>
+    <li className="shrink-0" style={{ transform: `rotate(${TILT[i % TILT.length]}deg)`, transformOrigin: '50% 0' }}>
+      <div data-swing className="flex origin-top flex-col items-center">
+        <Lanyard drop={DROP[i % DROP.length]} />
+        <Link to="/team" className="group -mt-2 block w-[clamp(210px,15.5vw,250px)] outline-offset-8 transition-transform duration-500 ease-[var(--ease-spring)] hover:translate-y-2 hover:rotate-0">
+          <span className="block overflow-hidden rounded-[22px] bg-paper-2 shadow-[0_24px_40px_-24px_rgba(18,48,79,0.5)]">
+            <span className="flex h-12 items-center justify-between bg-head px-4">
+              <Logo variant="lockup" festive={festive} decorative className="h-6 w-auto overflow-visible" style={{ '--mark-ink': '#ffffff', '--mark-ring': 'var(--head)' }} />
+              <span aria-hidden="true" className="block h-2.5 w-8 rounded-full bg-white/35" />
+            </span>
+            <span className="block p-3 pb-0">
+              <span className="relative block aspect-square overflow-hidden rounded-[14px] bg-paper">
+                <Img
+                  ck={`en.team.${m.key}.image`}
+                  src={m.image}
+                  alt={m.name}
+                  className="absolute inset-0 h-full w-full"
+                  imageClassName="h-full w-full object-cover grayscale transition-[filter,transform] duration-700 ease-[var(--ease-out)] group-hover:scale-[1.05] group-hover:grayscale-0 group-focus-visible:grayscale-0"
+                  style={face ? { objectPosition: `${Math.round(face[0] * 100)}% ${Math.round(face[1] * 100)}%` } : undefined}
+                />
+              </span>
+            </span>
+            <span className="block px-4 pb-4 pt-3">
+              <span className="block text-[0.72rem] font-bold text-head">{copy.clan}</span>
+              <span className="mt-0.5 block truncate text-[1.05rem] font-extrabold leading-tight tracking-[-0.02em] text-ink">{m.name}</span>
+              <span className="mt-1 block h-[2.5em] text-[0.82rem] leading-[1.25] text-ink-2 [display:-webkit-box] [-webkit-box-orient:vertical] [-webkit-line-clamp:2] overflow-hidden">{roleOf(m.key, lang)}</span>
+              <span className="mt-3 flex items-center gap-3">
+                <span className="min-w-0 flex-1"><Barcode seed={i + 3} /></span>
+                <span className="shrink-0 rounded-full bg-paper px-2.5 py-1 text-[0.7rem] font-bold text-ink">{copy.access}</span>
+              </span>
+            </span>
+          </span>
+        </Link>
+      </div>
     </li>
   );
 }
 
-/** Team teaser: the mark's figure becomes each member of the clan. */
+/**
+ * Team teaser: the clan as access badges hanging from one rail. They drop in on their
+ * lanyards, the rail slides across as you scroll, and every badge swings with the speed of
+ * the scroll before settling back. Point at one and it hangs straight, in colour.
+ */
 export default function TeamTeaser() {
   const root = useRef(null);
-  const row = useRef(null);
-  const clipId = `xc-figure-${useId().replace(/:/g, '')}`;
-  const { isEditing, tr } = useT();
+  const rail = useRef(null);
+  const { isEditing, tr, lang } = useT();
+  const copy = COPY[lang] || COPY.en;
+  const festive = isHolidaySeason();
+  useBrandMotion(root, [lang]);
 
   useGSAP(() => {
     if (isEditing || reducedMotion()) return undefined;
-    gsap.from(root.current.querySelectorAll('[data-enter]'), {
-      y: 24,
+    const box = rail.current;
+    const track = box.querySelector('[data-track]');
+    const swings = [...box.querySelectorAll('[data-swing]')];
+
+    // They drop in on their lanyards and swing to rest.
+    gsap.from(swings, {
+      yPercent: -40,
+      rotate: 14,
       autoAlpha: 0,
-      duration: 1,
-      ease: EASE.out,
-      stagger: 0.08,
-      scrollTrigger: { trigger: root.current, start: 'top 75%', once: true },
-    });
-    gsap.from(row.current.querySelectorAll('[data-member]'), {
-      y: 64,
-      autoAlpha: 0,
-      duration: 1.2,
-      ease: EASE.out,
+      duration: 1.8,
+      ease: 'elastic.out(1, 0.35)',
       stagger: 0.07,
-      scrollTrigger: { trigger: row.current, start: 'top 85%', once: true },
+      scrollTrigger: { trigger: box, start: 'top 80%', once: true },
     });
 
-    // Drag to scroll with a mouse; touch and trackpads scroll natively.
-    if (!finePointer()) return undefined;
-    const el = row.current;
-    let down = false;
-    let moved = false;
-    let startX = 0;
-    let startLeft = 0;
-    const onDown = (e) => {
-      if (e.pointerType !== 'mouse' || e.button !== 0) return;
-      down = true;
-      moved = false;
-      startX = e.clientX;
-      startLeft = el.scrollLeft;
-    };
-    const onMove = (e) => {
-      if (!down) return;
-      const dx = e.clientX - startX;
-      if (!moved && Math.abs(dx) > 6) {
-        moved = true;
-        el.style.scrollSnapType = 'none';
-        el.dataset.dragging = 'true';
-      }
-      if (moved) el.scrollLeft = startLeft - dx;
-    };
-    const onUp = () => {
-      if (!down) return;
-      down = false;
-      if (moved) {
-        el.style.scrollSnapType = '';
-        delete el.dataset.dragging;
-      }
-    };
-    const onClick = (e) => {
-      if (moved) {
-        e.preventDefault();
-        e.stopPropagation();
-        moved = false;
-      }
-    };
-    el.addEventListener('pointerdown', onDown);
-    window.addEventListener('pointermove', onMove);
-    window.addEventListener('pointerup', onUp);
-    el.addEventListener('click', onClick, true);
-    return () => {
-      el.removeEventListener('pointerdown', onDown);
-      window.removeEventListener('pointermove', onMove);
-      window.removeEventListener('pointerup', onUp);
-      el.removeEventListener('click', onClick, true);
-    };
+    const mm = gsap.matchMedia();
+    mm.add('(min-width: 768px)', () => {
+      // The rail slides across while the section passes.
+      const dist = () => Math.max(0, track.scrollWidth - box.clientWidth);
+      gsap.to(track, {
+        x: () => -dist(),
+        ease: 'none',
+        scrollTrigger: { trigger: box, start: 'top 85%', end: 'bottom 10%', scrub: 0.8, invalidateOnRefresh: true },
+      });
+    });
+
+    // Every badge swings with the speed of the scroll, then settles.
+    const turn = swings.map((s) => gsap.quickTo(s, 'rotate', { duration: 1.4, ease: 'elastic.out(1, 0.3)' }));
+    let rest;
+    const st = ScrollTrigger.create({
+      trigger: box,
+      start: 'top bottom',
+      end: 'bottom top',
+      onUpdate: (self) => {
+        const a = gsap.utils.clamp(-9, 9, -self.getVelocity() / 260);
+        turn.forEach((fn, k) => fn(a * (0.8 + (k % 3) * 0.15)));
+        rest?.kill();
+        rest = gsap.delayedCall(0.12, () => turn.forEach((fn) => fn(0)));
+      },
+    });
+    return () => { st.kill(); rest?.kill(); mm.revert(); };
   }, { scope: root, dependencies: [isEditing] });
 
-  const page = (dir) => {
-    const el = row.current;
-    if (!el) return;
-    const card = el.querySelector('[data-member]');
-    const step = card ? card.getBoundingClientRect().width * 2 : el.clientWidth * 0.8;
-    el.scrollBy({ left: dir * step, behavior: reducedMotion() ? 'auto' : 'smooth' });
-  };
-
-  const arrowBtn = 'grid h-12 w-12 place-items-center rounded-full bg-paper-2 text-ink transition-[background-color,transform] duration-300 hover:bg-paper-3 active:scale-95';
-
   return (
-    <section ref={root} id="team" aria-labelledby="team-title" className="section relative">
-      <FigureClip id={clipId} />
-      <div className="shell grid gap-y-6 lg:grid-cols-12 lg:gap-x-[var(--gap)]">
-        <T data-enter k="team_minimal.badge" as="p" className="t-small text-ink-3 lg:col-span-3 lg:pt-4" />
-        <div className="lg:col-span-9">
-          <SplitText id="team-title" k="team_minimal.title" className="t-display max-w-[13ch] max-sm:text-[2.4rem]" />
-          <T data-enter k="team_minimal.subtitle" as="p" className="t-lead mt-6 max-w-[40ch] text-ink-2" />
+    <section ref={root} id="team" aria-labelledby="team-title" className="overflow-hidden py-[clamp(80px,10vw,160px)]">
+      <div className="shell grid gap-y-8 lg:grid-cols-12 lg:items-end lg:gap-x-[var(--gap)]">
+        <T k="team_minimal.badge" as="p" className="sr-only" />
+        <div className="lg:col-span-7">
+          <Eyebrow className="mb-5">{copy.eyebrow}</Eyebrow>
+          <Headline
+            id="team-title"
+            text={tr('team_minimal.title')}
+            className="t-display max-w-[11ch]"
+            editable={<T id="team-title" k="team_minimal.title" as="h2" className="t-display max-w-[13ch]" />}
+          />
         </div>
+        <T data-rise k="team_minimal.subtitle" as="p" className="t-lead max-w-[34ch] text-ink lg:col-span-4 lg:col-start-9 lg:pb-4" />
       </div>
 
-      <ul
-        ref={row}
-        data-cursor="Drag"
-        aria-label={tr('team_minimal.title')}
-        className="mt-[clamp(48px,6vw,96px)] flex snap-x snap-mandatory gap-[var(--gap)] overflow-x-auto overscroll-x-contain pb-4 [scrollbar-width:none] data-[dragging=true]:cursor-grabbing md:cursor-grab [&::-webkit-scrollbar]:hidden"
-        style={{
-          paddingInline: 'max(var(--margin), calc((100vw - 1760px) / 2 + var(--margin)))',
-          scrollPaddingInline: 'max(var(--margin), calc((100vw - 1760px) / 2 + var(--margin)))',
-        }}
-      >
-        {teamMembers.map((m) => <Member key={m.key} m={m} clipId={clipId} />)}
-      </ul>
-
-      <div className="shell mt-10 flex items-center justify-between gap-6">
-        <div data-enter>
-          <Button to="/team" variant="secondary"><T k="team.viewFullTeam" /></Button>
-        </div>
-        <div data-enter className="flex gap-2">
-          <button type="button" className={arrowBtn} onClick={() => page(-1)} aria-label={tr('form.previous')}>
-            <svg viewBox="0 0 16 16" className="h-4 w-4 rotate-180" aria-hidden="true"><path d="M2 8h11M8.5 3.5 13 8l-4.5 4.5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" /></svg>
-          </button>
-          <button type="button" className={arrowBtn} onClick={() => page(1)} aria-label={tr('form.next')}>
-            <svg viewBox="0 0 16 16" className="h-4 w-4" aria-hidden="true"><path d="M2 8h11M8.5 3.5 13 8l-4.5 4.5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" /></svg>
-          </button>
+      <div ref={rail} className="relative mt-[clamp(48px,6vw,90px)] max-md:overflow-x-auto max-md:[scrollbar-width:none] max-md:[&::-webkit-scrollbar]:hidden">
+        <div data-track className="relative w-max px-[var(--margin)] pb-10">
+          {/* The rail */}
+          <span aria-hidden="true" className="absolute inset-x-0 top-0 block h-3 rounded-full bg-ink" />
+          <ul className="flex items-start gap-[clamp(18px,2vw,36px)] pt-1">
+            {teamMembers.map((m, i) => <Badge key={m.key} m={m} i={i} copy={copy} festive={festive} />)}
+            <li className="shrink-0" style={{ transform: 'rotate(2deg)', transformOrigin: '50% 0' }}>
+              <div data-swing className="flex origin-top flex-col items-center">
+                <Lanyard drop={DROP[teamMembers.length % DROP.length]} />
+                <Link to="/team" className="group -mt-2 grid aspect-[3/4.4] w-[clamp(210px,15.5vw,250px)] place-items-center rounded-[22px] bg-head p-6 text-center text-white shadow-[0_24px_40px_-24px_rgba(18,48,79,0.5)] transition-transform duration-500 ease-[var(--ease-spring)] hover:translate-y-2 dark:text-[#0b1824]">
+                  <span className="flex flex-col items-center gap-5">
+                    <RoundArrow tone="white" className="w-16" />
+                    <span className="text-[1.5rem] font-extrabold leading-tight tracking-[-0.03em]">{copy.all}</span>
+                  </span>
+                </Link>
+              </div>
+            </li>
+          </ul>
         </div>
       </div>
     </section>

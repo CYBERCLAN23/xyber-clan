@@ -16,12 +16,12 @@ export const translations = {
         },
         hero: {
             titlePrefix: 'Your Trusted',
-            subtitle: 'We design, build and secure websites, apps and digital products for ambitious businesses, from Yaoundé to the world.',
+            subtitle: 'We design, build and secure websites, apps and digital products for ambitious businesses.',
             fastDelivery: 'Fast Delivery',
             localExpertise: 'Local Expertise',
             fairPricing: 'Fair Pricing',
             provenResults: 'Proven Results',
-            startProject: 'Start Your Project',
+            startProject: 'Start your project',
             exploreServices: 'Explore Services',
             typing: ['Web Dev', 'Design', 'CyberSec', 'Networks', 'Education', 'XyberClan'],
             titleHighlight: 'Digital',
@@ -32,7 +32,8 @@ export const translations = {
             titleLine2b: 'dominate',
             scroll: 'Scroll',
             aboutXyberclan: 'About XyberClan',
-            transitionText: 'A premium digital agency focused on driving technological growth'
+            transitionText: 'A premium digital agency focused on driving technological growth',
+            statementLink: 'See our work'
         },
         about: {
             title: 'About',
@@ -610,7 +611,7 @@ export const translations = {
                 title: 'Ready to start a project?',
                 subtitle: "Let's build something exceptional together.",
                 emailLabel: 'EMAIL US',
-                email: 'xyberclandev@gmail.com',
+                email: 'contact@xyberclan.dev',
                 phoneLabel: 'CALL US',
                 phone: '+237 6 54 26 94 88 / +237 6 96 81 43 91'
             },
@@ -1023,12 +1024,12 @@ export const translations = {
         },
         hero: {
             titlePrefix: 'Votre Partenaire de Confiance',
-            subtitle: 'Nous concevons, développons et sécurisons des sites web, des applications et des produits numériques pour les entreprises ambitieuses, de Yaoundé au monde entier.',
+            subtitle: 'Nous concevons, développons et sécurisons des sites web, des applications et des produits numériques pour les entreprises ambitieuses.',
             fastDelivery: 'Livraison Rapide',
             localExpertise: 'Expertise Locale',
             fairPricing: 'Prix Justes',
             provenResults: 'Résultats Prouvés',
-            startProject: 'Lancer Votre Projet',
+            startProject: 'Lancer votre projet',
             exploreServices: 'Explorer les Services',
             typing: ['Dév Web', 'Design', 'CyberSécu', 'Réseaux', 'Formation', 'XyberClan'],
             titleHighlight: 'Highlight',
@@ -1039,7 +1040,8 @@ export const translations = {
             titleLine2b: 'dominer',
             scroll: 'Défiler',
             aboutXyberclan: 'À propos de XyberClan',
-            transitionText: 'Une agence numérique premium axée sur le développement technologique'
+            transitionText: 'Une agence numérique premium axée sur le développement technologique',
+            statementLink: 'Voir nos réalisations'
         },
         about: {
             title: 'À propos de',
@@ -1624,7 +1626,7 @@ export const translations = {
                 title: 'Prêt à lancer un projet ?',
                 subtitle: "Construisons quelque chose d'exceptionnel ensemble.",
                 emailLabel: 'ÉCRIVEZ-NOUS',
-                email: 'xyberclandev@gmail.com',
+                email: 'contact@xyberclan.dev',
                 phoneLabel: 'APPELEZ-NOUS',
                 phone: '+237 6 54 26 94 88 / +237 6 96 81 43 91'
             },

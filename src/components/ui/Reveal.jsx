@@ -2,6 +2,7 @@ import { useRef } from 'react';
 import { gsap, useGSAP, reducedMotion, EASE } from '../../lib/motion';
 import { useCMS } from '../../context/CMSContext';
 import { useT, T } from '../../lib/content';
+import { withSparkStop } from '../../brand/Spark';
 
 /**
  * Staggered entrance for a group: each direct child (or each `selector` match)
@@ -29,14 +30,16 @@ export function Reveal({ as: Tag = 'div', children, selector, y = 28, stagger = 
 }
 
 /** Wrap each word of a string in a mask so lines can rise into place. */
-export function Words({ text, wordClass = '' }) {
-  const parts = String(text ?? '').split(/(\s+)/);
+export function Words({ text, wordClass = '', stop = false }) {
+  const parts = String(text ?? '').trimEnd().split(/(\s+)/);
+  const last = parts.length - 1;
   return parts.map((p, i) =>
     /^\s+$/.test(p) || p === '' ? (
       p
     ) : (
       <span key={i} className="inline-block overflow-hidden pb-[0.1em] -mb-[0.1em] align-top">
-        <span className={`xc-word inline-block ${wordClass}`}>{p}</span>
+        {/* With `stop`, a heading's closing full stop becomes the brand spark. */}
+        <span className={`xc-word inline-block ${wordClass}`}>{stop && i === last ? withSparkStop(p) : p}</span>
       </span>
     ),
   );
@@ -74,7 +77,7 @@ export function SplitText({ k, text, as: Tag = 'h2', className = '', delay = 0, 
   }
   return (
     <Tag ref={ref} className={className} {...rest}>
-      <Words text={value} />
+      <Words text={value} stop={Tag === 'h1' || Tag === 'h2'} />
       {children}
     </Tag>
   );

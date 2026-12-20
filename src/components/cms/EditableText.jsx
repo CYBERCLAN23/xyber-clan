@@ -1,5 +1,6 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { useCMS } from '../../context/CMSContext';
+import { withSparkStop } from '../../brand/Spark';
 
 /**
  * EditableText — Wraps any text content.
@@ -40,7 +41,9 @@ const EditableText = ({
 
   if (!isEditing) {
     // Public mode — render normally
-    return <Tag className={className} style={style} {...rest}>{displayValue || children}</Tag>;
+    // Headings end on the brand spark instead of a full stop.
+    const shown = displayValue || children;
+    return <Tag className={className} style={style} {...rest}>{Tag === 'h1' || Tag === 'h2' ? withSparkStop(shown) : shown}</Tag>;
   }
 
   // CMS mode

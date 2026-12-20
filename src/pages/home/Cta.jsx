@@ -1,85 +1,135 @@
-import { useRef } from 'react';
-import Logo from '../../brand/Logo';
-import Button from '../../components/ui/Button';
+import { useRef, useState } from 'react';
 import Link from '../../components/ui/Link';
-import { Reveal, SplitText } from '../../components/ui/Reveal';
+import { Doodle, Headline, useBrandMotion } from '../../brand/kit';
 import { T, useT } from '../../lib/content';
-import { gsap, useGSAP, EASE, reducedMotion } from '../../lib/motion';
+import { gsap, useGSAP, reducedMotion, finePointer } from '../../lib/motion';
 
-const SERVICES = ['web', 'mobile', 'design', 'cybersec', 'hardware', 'training'];
-const WHATSAPP = 'https://wa.me/237654269488';
+const WHATSAPP = '237654269488';
 
-const ctaCopy = {
-  en: { quick: 'Quick start: pick what you need' },
-  fr: { quick: 'Démarrage rapide : choisissez votre besoin' },
+const NEEDS = {
+  en: [['web', 'a website'], ['mobile', 'a mobile app'], ['design', 'a brand identity'], ['cybersec', 'a security audit'], ['hardware', 'a network setup'], ['training', 'a tech training']],
+  fr: [['web', 'un site web'], ['mobile', 'une application mobile'], ['design', 'une identité visuelle'], ['cybersec', 'un audit de sécurité'], ['hardware', 'une installation réseau'], ['training', 'une formation tech']],
+};
+const COPY = {
+  en: { hi: 'Hi XyberClan, I need', for: 'for', place: 'my online shop', send: 'Send it to us', form: 'Or fill in the full form', need: 'What you need', what: 'What it is for', fallback: 'my project' },
+  fr: { hi: 'Bonjour XyberClan, il me faut', for: 'pour', place: 'ma boutique en ligne', send: 'Nous l’envoyer', form: 'Ou remplir le formulaire complet', need: 'Votre besoin', what: 'Pour quoi', fallback: 'mon projet' },
 };
 
-/** The close: a blue chapter, the mark assembling, and every way in. */
+/**
+ * The close: one deep navy field where the visitor finishes our sentence. They pick what
+ * they need and say what it is for, and the big round button sends that sentence to us on
+ * WhatsApp. The full form stays one link away.
+ */
 export default function Cta() {
-  const { lang, isEditing } = useT();
-  const copy = ctaCopy[lang] || ctaCopy.en;
+  const { lang, isEditing, tr } = useT();
+  const copy = COPY[lang] || COPY.en;
+  const needs = NEEDS[lang] || NEEDS.en;
+  const [need, setNeed] = useState(needs[0][0]);
+  const [what, setWhat] = useState('');
   const root = useRef(null);
+  useBrandMotion(root, [lang]);
+
+  const needText = (needs.find(([k]) => k === need) || needs[0])[1];
+  const sentence = `${copy.hi} ${needText} ${copy.for} ${what.trim() || copy.fallback}.`;
+  const href = `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(sentence)}`;
 
   useGSAP(() => {
-    if (isEditing || reducedMotion()) return;
-    const svg = root.current.querySelector('[data-cta-mark]');
-    const part = (p) => svg.querySelector(`[data-part="${p}"]`);
-    // The pieces of the mark fly in and lock into place as the chapter arrives.
-    gsap.timeline({ scrollTrigger: { trigger: root.current, start: 'top 75%', end: 'center 55%', scrub: 0.9 } })
-      .from(part('x'), { x: -120, y: -90, rotate: -28, autoAlpha: 0, transformOrigin: '50% 50%', ease: EASE.out }, 0)
-      .from(part('spark'), { autoAlpha: 0, scale: 0.2, transformOrigin: '50% 50%', ease: EASE.out }, 0.35)
-      .from(part('body'), { scaleY: 0, scaleX: 0.5, transformOrigin: '50% 100%', ease: EASE.out }, 0.15)
-      .from(part('head-group'), { y: -260, autoAlpha: 0, ease: 'bounce.out' }, 0.2);
-    // Once in place, the spark keeps drifting like a signal.
-    gsap.to(part('spark'), { x: 18, y: -20, duration: 1.8, ease: 'sine.inOut', yoyo: true, repeat: -1, delay: 1 });
+    if (isEditing || reducedMotion()) return undefined;
+    const btn = root.current.querySelector('[data-big]');
+    gsap.from(btn, {
+      scale: 0.4, rotate: -30, autoAlpha: 0, duration: 1.1, ease: 'back.out(1.6)',
+      scrollTrigger: { trigger: btn, start: 'top 90%', once: true },
+    });
+    if (!finePointer()) return undefined;
+    const x = gsap.quickTo(btn, 'x', { duration: 0.7, ease: 'back.out(2)' });
+    const y = gsap.quickTo(btn, 'y', { duration: 0.7, ease: 'back.out(2)' });
+    const onMove = (e) => {
+      const r = btn.getBoundingClientRect();
+      x((e.clientX - (r.left + r.width / 2)) * 0.18);
+      y((e.clientY - (r.top + r.height / 2)) * 0.18);
+    };
+    const onLeave = () => { x(0); y(0); };
+    btn.addEventListener('pointermove', onMove);
+    btn.addEventListener('pointerleave', onLeave);
+    return () => {
+      btn.removeEventListener('pointermove', onMove);
+      btn.removeEventListener('pointerleave', onLeave);
+    };
   }, { scope: root, dependencies: [isEditing] });
+
+  const field = 'mx-[0.15em] rounded-[0.18em] bg-white/10 px-[0.25em] text-cyan outline-none transition-colors duration-300 [field-sizing:content] hover:bg-white/15 focus-visible:bg-white/20 focus-visible:ring-4 focus-visible:ring-cyan/40';
 
   return (
     <div id="contact">
-      <section ref={root} aria-labelledby="cta-title" className="overflow-hidden bg-blue-deep text-white">
-        <div className="shell pb-[clamp(72px,9vw,150px)] pt-[var(--section)]">
-          <h2 id="cta-title" className="t-mega relative z-10 max-sm:text-[clamp(2.75rem,13vw,3.6rem)]">
-            <SplitText k="cta.title" as="span" className="block" />
-            <SplitText k="cta.titleLine2" as="span" className="block text-cyan" delay={0.12} />
-          </h2>
+      <section aria-labelledby="cta-title" className="panel-wrap pb-[clamp(12px,1.5vw,20px)]">
+        <div ref={root} className="panel relative isolate overflow-hidden bg-navy text-white">
+          <div className="shell py-[clamp(72px,9vw,150px)]">
+            <Headline
+              id="cta-title"
+              text={`${tr('cta.title')} ${tr('cta.titleLine2')}`}
+              onDark
+              className="t-headline"
+              editable={(
+                <h2 id="cta-title" className="t-headline text-cyan">
+                  <T k="cta.title" as="span" /> <T k="cta.titleLine2" as="span" />
+                </h2>
+              )}
+            />
 
-          <div className="mt-[clamp(40px,5vw,80px)] grid gap-y-12 lg:grid-cols-12 lg:gap-x-[var(--gap)]">
-            <div className="flex flex-col gap-12 lg:col-span-7">
-              <Reveal className="flex flex-col items-start gap-8">
-                <T k="cta.subtitle" as="p" className="t-lead max-w-[34ch] text-white/85" />
-                <div className="flex flex-wrap gap-3">
-                  <Button to="/start-project" variant="light" size="lg"><T k="cta.primaryButton" /></Button>
-                  <Button href={WHATSAPP} variant="onColor" size="lg" arrow={false}><T k="cta.secondaryButton" /></Button>
-                </div>
-              </Reveal>
+            <form
+              data-rise
+              onSubmit={(e) => { e.preventDefault(); window.open(href, '_blank', 'noopener'); }}
+              className="mt-[clamp(36px,5vw,72px)] grid items-center gap-y-12 lg:grid-cols-12 lg:gap-x-[var(--gap)]"
+            >
+              {/* The sentence to finish */}
+              <p className="text-[clamp(2rem,4.2vw,4.4rem)] font-extrabold leading-[1.25] tracking-[-0.04em] lg:col-span-8">
+                {copy.hi}{' '}
+                <span className="relative inline-block">
+                  <label className="sr-only" htmlFor="cta-need">{copy.need}</label>
+                  <select id="cta-need" value={need} onChange={(e) => setNeed(e.target.value)} className={`${field} cursor-pointer appearance-none pr-[1em]`}>
+                    {needs.map(([k, label]) => <option key={k} value={k} className="bg-navy text-[1rem] text-white">{label}</option>)}
+                  </select>
+                  <svg viewBox="0 0 16 16" aria-hidden="true" className="pointer-events-none absolute right-[0.35em] top-1/2 h-[0.38em] w-[0.38em] -translate-y-1/2 text-cyan"><path d="M3 6l5 5 5-5" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" /></svg>
+                </span>{' '}
+                {copy.for}{' '}
+                <label className="sr-only" htmlFor="cta-what">{copy.what}</label>
+                <input
+                  id="cta-what"
+                  value={what}
+                  onChange={(e) => setWhat(e.target.value)}
+                  placeholder={copy.place}
+                  maxLength={60}
+                  className={`${field} min-w-[4ch] max-w-full placeholder:text-cyan/45`}
+                />
+                .
+              </p>
 
-              <Reveal as="nav" aria-label={copy.quick} className="flex flex-col gap-4">
-                <p className="t-small text-white/80"><T k="ctaQuick.label" fb={copy.quick} /></p>
-                <ul className="flex flex-wrap gap-2">
-                  {SERVICES.map((id) => (
-                    <li key={id}>
-                      <Link
-                        to={`/start-project?service=${id}`}
-                        className="group inline-flex h-12 items-center gap-2.5 rounded-full bg-white/12 px-5 text-[0.98rem] font-medium text-white transition-colors duration-500 ease-[var(--ease-out)] hover:bg-white hover:text-blue-deep focus-visible:bg-white focus-visible:text-blue-deep active:scale-[0.98]"
-                      >
-                        <span aria-hidden="true" className="h-2 w-2 rounded-full bg-cyan transition-[width] duration-500 ease-[var(--ease-out)] group-hover:w-5" />
-                        <T k={`form.options.${id}`} />
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
-              </Reveal>
-            </div>
+              {/* The answer: one big round button */}
+              <div className="relative flex flex-col items-center gap-7 lg:col-span-4">
+                <button
+                  data-big
+                  type="submit"
+                  className="group relative grid aspect-square w-[clamp(200px,20vw,300px)] place-items-center rounded-full bg-cyan text-[#0b1824] transition-[background-color] duration-500 hover:bg-white"
+                >
+                  <span className="flex flex-col items-center gap-4 px-8 text-center">
+                    <span className="relative block h-12 w-12 overflow-hidden">
+                      {[0, 1].map((k) => (
+                        <svg key={k} viewBox="0 0 16 16" aria-hidden="true" className={`absolute inset-0 h-full w-full transition-transform duration-500 ease-[var(--ease-out)] ${k ? '-translate-x-[130%] group-hover:translate-x-0' : 'group-hover:translate-x-[130%]'}`}>
+                          <path d="M2 8h11M8.5 3.5 13 8l-4.5 4.5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+                        </svg>
+                      ))}
+                    </span>
+                    <span className="text-[clamp(1.2rem,1.6vw,1.55rem)] font-extrabold leading-[1.1] tracking-[-0.035em]">{copy.send}</span>
+                  </span>
+                </button>
+                <Link to={`/start-project?service=${need}`} className="text-[1rem] font-semibold text-white underline decoration-cyan decoration-2 underline-offset-[6px] transition-colors hover:text-cyan">
+                  {copy.form}
+                </Link>
+                <Doodle kind="burst" className="absolute -top-4 left-[6%] w-[clamp(34px,3vw,50px)] text-white" />
+              </div>
+            </form>
 
-            <div className="relative z-0 flex items-end justify-end lg:col-span-5 lg:pt-[clamp(80px,9vw,160px)]">
-              <Logo
-                data-cta-mark
-                variant="symbol"
-                decorative
-                className="h-auto w-[min(72%,360px)] overflow-visible lg:w-full lg:max-w-[520px]"
-                style={{ '--mark-ink': '#ffffff', '--mark-ring': '#ffffff' }}
-              />
-            </div>
+            <T k="cta.subtitle" as="p" className="t-body mt-[clamp(36px,4vw,60px)] max-w-[44ch] text-white/75" />
           </div>
         </div>
       </section>

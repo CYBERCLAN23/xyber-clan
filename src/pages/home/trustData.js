@@ -1,13 +1,12 @@
-// Partners shown in the "Trusted by" marquee (same six, same order and URLs as
-// the old components/TrustBadges.jsx). The old logo paths (/images/partners/*.png)
-// never existed; `logo` now points to the real files we have, null where none exists yet.
+// Partners shown in the "Trusted by" marquee, each with its real logo
+// (taken from the partner's own site, or for UY1 the university's crest).
 export const partners = [
-  { name: 'Hult Prize', logo: null, url: 'https://www.hultprize.org' },
+  { name: 'Hult Prize', logo: '/images/partners/hult-prize.webp', url: 'https://www.hultprize.org' },
   { name: 'GEHMIT', logo: '/images/speakers/logo-gehmit.jpg', url: 'https://gehmit.org' },
   { name: 'Divlab', logo: '/images/divlab.jpg', url: 'https://divlabs-tech.com' },
-  { name: 'UY1', logo: null, url: 'https://www.univ-yaounde1.cm' },
-  { name: 'AllBot', logo: null, url: 'https://www.allbot.xyberclan.dev' },
-  { name: 'NB Company', logo: null, url: 'https://nb-dance-award.vercel.app/' },
+  { name: 'UY1', logo: '/images/partners/uy1.webp', url: 'https://www.univ-yaounde1.cm' },
+  { name: 'AllBot', logo: '/images/partners/allbot.webp', url: 'https://allbot.xyberclan.dev' },
+  { name: 'NB Company', logo: '/images/partners/nb-dance-award.webp', url: 'https://nb-dance-award.vercel.app/' },
 ];
 
 // translations.js has no `trust` block: these are the fallbacks (EN from the old file).

@@ -1,4 +1,5 @@
 import { useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { PageHero } from '../../brand/kit';
 import Page from '../../components/site/Page';
 import Button, { Arrow } from '../../components/ui/Button';
 import { Reveal, SplitText } from '../../components/ui/Reveal';
@@ -45,33 +46,27 @@ function Opening({ count, c }) {
   const ep = t.eventsPage || {};
   const title = tr('eventsPage.hero.title', ep.title);
   return (
-    <header className="shell pb-[clamp(40px,5vw,80px)] pt-[calc(var(--nav-h)+clamp(56px,9vw,150px))]">
-      <div className="grid gap-8 lg:grid-cols-12 lg:items-end lg:gap-[var(--gap)]">
-        <div className="lg:col-span-7">
-          <Reveal delay={0.1}>
-            <T ck={`${lang}.eventsPage.hero.badge`} fb={ep.badge} as="p" className="t-small mb-6 text-ink-3" />
-          </Reveal>
-          {isEditing ? (
-            <T ck={`${lang}.eventsPage.hero.title`} fb={ep.title} as="h1" className="t-display" />
-          ) : (
-            <SplitText text={title} as="h1" immediate delay={0.2} className="t-display" />
-          )}
+    <PageHero
+        eyebrow={lang === 'fr' ? 'Événements & actualités' : 'Events & news'}
+      title={title}
+      accent={1}
+      word={lang === 'fr' ? 'live' : 'live'}
+      tags={lang === 'fr' ? ['#événements', '#communauté'] : ['#events', '#community']}
+      lead={<T ck={`${lang}.eventsPage.hero.subtitle`} fb={ep.subtitle} as="p" />}
+      editable={<T ck={`${lang}.eventsPage.hero.title`} fb={ep.title} as="h1" className="t-display" />}
+    >
+      <T ck={`${lang}.eventsPage.hero.badge`} fb={ep.badge} as="p" className="sr-only" />
+      <dl className="grid w-full grid-cols-2 gap-4">
+        <div className="rounded-[var(--r-card)] bg-paper-2 p-5 md:p-6">
+          <dt className="t-small text-ink-3"><T ck={`${lang}.eventsPage.hero.stats.0.label`} fb={c.statEvents} /></dt>
+          <dd className="mt-3 font-[family-name:var(--font-display)] text-[clamp(2.2rem,3.6vw,3.4rem)] font-extrabold tracking-[-0.05em] leading-none tabular text-head"><T ck={`${lang}.eventsPage.hero.stats.0.value`} fb={`${count}+`} /></dd>
         </div>
-        <Reveal className="flex flex-col gap-8 lg:col-span-5 lg:col-start-8 lg:pb-3" delay={0.45} stagger={0.09}>
-          <T ck={`${lang}.eventsPage.hero.subtitle`} fb={ep.subtitle} as="p" className="t-lead text-ink-2" />
-          <dl className="grid grid-cols-2 gap-[var(--gap)]">
-            <div className="rounded-card bg-paper-2 p-5 md:p-6">
-              <dt className="t-small text-ink-3"><T ck={`${lang}.eventsPage.hero.stats.0.label`} fb={c.statEvents} /></dt>
-              <dd className="t-headline tabular mt-3"><T ck={`${lang}.eventsPage.hero.stats.0.value`} fb={`${count}+`} /></dd>
-            </div>
-            <div className="rounded-card bg-paper-2 p-5 md:p-6">
-              <dt className="t-small text-ink-3"><T ck={`${lang}.eventsPage.hero.stats.1.label`} fb={c.statImpactLabel} /></dt>
-              <dd className="t-headline mt-3"><T ck={`${lang}.eventsPage.hero.stats.1.value`} fb={c.statImpactValue} /></dd>
-            </div>
-          </dl>
-        </Reveal>
-      </div>
-    </header>
+        <div className="rounded-[var(--r-card)] bg-paper-2 p-5 md:p-6">
+          <dt className="t-small text-ink-3"><T ck={`${lang}.eventsPage.hero.stats.1.label`} fb={c.statImpactLabel} /></dt>
+          <dd className="mt-3 font-[family-name:var(--font-display)] text-[clamp(1.6rem,2.6vw,2.4rem)] font-extrabold tracking-[-0.05em] leading-none text-head"><T ck={`${lang}.eventsPage.hero.stats.1.value`} fb={c.statImpactValue} /></dd>
+        </div>
+      </dl>
+    </PageHero>
   );
 }
 

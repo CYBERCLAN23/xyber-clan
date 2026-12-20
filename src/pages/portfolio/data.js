@@ -6,7 +6,7 @@ export const projects = [
     logoText: 'AllBot',
     image: '/portfolio/logo.png',
     previewImage: '/portfolio/logo.png',
-    url: 'https://www.allbot.xyberclan.dev',
+    url: 'https://allbot.xyberclan.dev',
     category: 'AI Chatbot',
     status: 'Live',
     geography: 'Cameroon',

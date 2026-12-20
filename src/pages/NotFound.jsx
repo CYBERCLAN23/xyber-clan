@@ -2,6 +2,7 @@ import { useRef } from 'react';
 import { Link } from 'react-router-dom';
 import Meta from '../components/Meta';
 import Logo from '../brand/Logo';
+import { isHolidaySeason } from '../utils/festive';
 import { T, useT } from '../lib/content';
 import { DIGITS } from '../brand/notfound-digits';
 import { gsap, useGSAP, EASE, reducedMotion, finePointer } from '../lib/motion';
@@ -132,7 +133,7 @@ export default function NotFound() {
         className="flex min-h-[100svh] flex-col items-center overflow-hidden px-4 pb-[clamp(24px,5vh,56px)] pt-[clamp(20px,5vh,56px)] text-center outline-none"
       >
         <Link to="/" data-nf="fade" aria-label="XyberClan home" className="nf-logo">
-          <Logo variant="lockup" decorative className="h-auto w-full" />
+          <Logo variant="lockup" festive={isHolidaySeason()} decorative className="h-auto w-full" />
         </Link>
 
         <div className="flex flex-1 flex-col items-center justify-center pt-[clamp(20px,5vh,64px)]">

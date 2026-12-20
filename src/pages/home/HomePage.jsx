@@ -1,6 +1,7 @@
 import Page from '../../components/site/Page';
 import { useT } from '../../lib/content';
-import Hero, { Statement } from './Hero';
+import Hero from './Hero';
+import Statement from './Statement';
 import About from './About';
 import Services from './Services';
 import TeamTeaser from './TeamTeaser';

@@ -1,141 +1,140 @@
 import { useRef } from 'react';
 import Button from '../../components/ui/Button';
-import { Reveal, SplitText } from '../../components/ui/Reveal';
+import { Eyebrow, Headline, useBrandMotion } from '../../brand/kit';
 import { T, useT } from '../../lib/content';
-import { gsap, ScrollTrigger, useGSAP, EASE } from '../../lib/motion';
+import { gsap, ScrollTrigger, useGSAP, reducedMotion } from '../../lib/motion';
 import { STEP_IDS, PICTOGRAMS, processCopy } from './processData';
 
+/* The road: a gentle S through the middle of the page, one bend per step. */
+const W = 100;
+const ROW = 100;
+const roadPath = (n) => {
+  // Through the centre of every stop, bending out between them.
+  let d = `M50 0 L50 ${ROW / 2}`;
+  for (let i = 0; i < n - 1; i += 1) {
+    const y = i * ROW + ROW / 2;
+    const dir = i % 2 ? -1 : 1;
+    d += ` C${50 + dir * 16} ${y + ROW * 0.3} ${50 + dir * 16} ${y + ROW * 0.7} 50 ${y + ROW}`;
+  }
+  return `${d} L50 ${n * ROW}`;
+};
+
 /**
- * How we work: the six steps of a project. On large screens the section pins
- * and the ordered list travels sideways as you scroll; on phones it stacks.
+ * How we work: a road down the page. As you scroll it draws itself in blue and the head of
+ * our mark rides along it, lighting each stop. The steps sit either side of the road.
+ * On phones the road runs down the left edge.
  */
 export default function Process() {
-  const { lang, isEditing } = useT();
+  const { lang, isEditing, tr } = useT();
   const copy = processCopy[lang] || processCopy.en;
   const root = useRef(null);
-  // Sideways layout only where it can move: large screens, motion allowed, not editing.
-  const side = isEditing ? '' : 'motion-safe:lg:w-max motion-safe:lg:flex motion-safe:lg:flex-row';
-  const card = isEditing ? '' : 'motion-safe:lg:h-[clamp(400px,54vh,540px)] motion-safe:lg:w-[clamp(320px,27vw,440px)] motion-safe:lg:shrink-0';
+  useBrandMotion(root, [lang]);
+  const n = STEP_IDS.length;
+  const d = roadPath(n);
 
   useGSAP(() => {
-    if (isEditing) return undefined;
-    const mm = gsap.matchMedia();
-    const q = (s) => root.current.querySelector(s);
-    const pics = (el) => el.querySelectorAll('[data-pic]');
+    if (isEditing) return;
+    const el = root.current;
+    const road = el.querySelector('[data-road]');
+    const drawn = el.querySelector('[data-drawn]');
+    const rider = el.querySelector('[data-rider]');
+    const box = el.querySelector('[data-route]');
+    const len = drawn.getTotalLength();
+    const still = reducedMotion();
 
-    mm.add('(min-width: 1024px) and (prefers-reduced-motion: no-preference)', () => {
-      const stage = q('[data-stage]');
-      const track = q('[data-track]');
-      const dist = () => Math.max(0, track.scrollWidth - window.innerWidth);
-      const tl = gsap.timeline({
-        defaults: { ease: 'none' },
-        scrollTrigger: {
-          trigger: stage,
-          start: 'top top',
-          end: () => `+=${dist()}`,
-          pin: true,
-          scrub: 0.8,
-          invalidateOnRefresh: true,
-        },
+    const place = (p) => {
+      const pt = drawn.getPointAtLength(len * p);
+      rider.style.left = `${(pt.x / W) * 100}%`;
+      rider.style.top = `${(pt.y / (n * ROW)) * 100}%`;
+    };
+    if (still) {
+      gsap.set(drawn, { strokeDasharray: 'none' });
+      place(1);
+    } else {
+      gsap.set(drawn, { strokeDasharray: len, strokeDashoffset: len });
+      place(0);
+      ScrollTrigger.create({
+        trigger: box, start: 'top 55%', end: 'bottom 55%', scrub: 0.5,
+        onUpdate: (self) => { drawn.style.strokeDashoffset = String(len * (1 - self.progress)); place(self.progress); },
       });
-      tl.to(track, { x: () => -dist() }, 0).fromTo(q('[data-progress]'), { scaleX: 0 }, { scaleX: 1 }, 0);
+    }
+    road.style.visibility = 'visible';
 
-      // Each pictogram assembles as its step slides into view.
-      // Steps already on screen assemble as the section arrives; the rest as they slide in.
-      root.current.querySelectorAll('[data-step]').forEach((li) => {
-        const onScreen = li.getBoundingClientRect().left < window.innerWidth * 0.92;
-        gsap.from(pics(li), {
-          scale: 0,
-          rotate: -25,
-          transformOrigin: '50% 50%',
-          duration: 1,
-          ease: EASE.spring,
-          stagger: 0.07,
-          scrollTrigger: onScreen
-            ? { trigger: li, start: 'top 80%', once: true }
-            : { trigger: li, containerAnimation: tl, start: 'left 92%', toggleActions: 'play none none reverse' },
-        });
+    el.querySelectorAll('[data-step]').forEach((li, i) => {
+      const dot = li.querySelector('[data-dot]');
+      ScrollTrigger.create({ trigger: li, start: 'top 55%', onEnter: () => dot.classList.add('is-on'), onLeaveBack: () => dot.classList.remove('is-on') });
+      if (still) return;
+      gsap.from(li.querySelector('[data-card]'), {
+        x: i % 2 ? 60 : -60, rotate: i % 2 ? 3 : -3, autoAlpha: 0, duration: 0.9, ease: 'back.out(1.4)',
+        scrollTrigger: { trigger: li, start: 'top 80%', once: true },
       });
-      // Sections above can change height after load (late images, fonts):
-      // re-measure so the pin starts exactly when the section reaches the top.
-      let timer;
-      const ro = new ResizeObserver(() => {
-        clearTimeout(timer);
-        timer = setTimeout(() => ScrollTrigger.refresh(), 150);
-      });
-      ro.observe(document.querySelector('main') || document.body);
-      return () => { ro.disconnect(); clearTimeout(timer); };
-    });
-
-    mm.add('(max-width: 1023px) and (prefers-reduced-motion: no-preference)', () => {
-      root.current.querySelectorAll('[data-step]').forEach((li) => {
-        gsap.from(pics(li), {
-          scale: 0,
-          rotate: -25,
-          transformOrigin: '50% 50%',
-          duration: 1,
-          ease: EASE.spring,
-          stagger: 0.07,
-          scrollTrigger: { trigger: li, start: 'top 82%', once: true },
-        });
+      gsap.from(li.querySelectorAll('[data-pic]'), {
+        scale: 0, rotate: -20, transformOrigin: '50% 50%', duration: 0.8, ease: 'back.out(1.8)', stagger: 0.05, delay: 0.25,
+        scrollTrigger: { trigger: li, start: 'top 80%', once: true },
       });
     });
-
-    return () => mm.revert();
   }, { scope: root, dependencies: [isEditing, lang] });
 
   return (
-    <section ref={root} aria-labelledby="process-title" className="bg-paper-2">
-      <div data-stage className="flex flex-col gap-[clamp(48px,6vh,80px)] py-[var(--section)] lg:min-h-[100svh] lg:justify-center lg:py-[clamp(72px,10vh,120px)]">
-        <header className="shell grid gap-y-6 lg:grid-cols-12 lg:gap-x-[var(--gap)]">
-          <T k="get_started.badge" as="p" className="t-small text-ink-3 lg:col-span-12" />
-          <SplitText id="process-title" k="get_started.title" as="h2" className="t-headline lg:col-span-7" />
-          <Reveal className="flex flex-col items-start gap-6 lg:col-span-4 lg:col-start-9 lg:self-end">
-            <T k="get_started.subtitle" as="p" className="t-body text-ink-2" />
-            <Button to="/start-project"><T k="cta.primaryButton" /></Button>
-          </Reveal>
-        </header>
-
-        <div className="overflow-x-clip">
-          <div data-track className={`grid gap-3 px-[var(--margin)] md:grid-cols-2 lg:grid-cols-3 lg:gap-[var(--gap)] ${side}`}>
-            <ol className={`grid gap-3 md:col-span-2 md:grid-cols-2 lg:col-span-3 lg:grid-cols-3 lg:gap-[var(--gap)] ${side}`}>
-              {STEP_IDS.map((id, i) => {
-                const Pic = PICTOGRAMS[id];
-                return (
-                  <li
-                    key={id}
-                    data-step
-                    className={`group flex flex-col justify-between gap-8 rounded-card bg-paper p-6 md:p-8 ${card}`}
-                  >
-                    <div className="flex items-start justify-between gap-6">
-                      <div className="aspect-[4/3] w-[min(280px,74%)] transition-transform duration-700 ease-[var(--ease-spring)] group-hover:-translate-y-1.5 group-hover:-rotate-2">
-                        <Pic />
-                      </div>
-                      <span className="t-small tabular text-ink-3">{copy.step} {i + 1}</span>
-                    </div>
-                    <div className="flex flex-col gap-3">
-                      <T k={`get_started.labels.${id}`} as="h3" className="t-headline" />
-                      <T k={`processSteps.${id}`} fb={copy[id]} as="p" className="t-body max-w-[34ch] text-ink-2" />
-                    </div>
-                  </li>
-                );
-              })}
-            </ol>
-            <div className={`flex flex-col justify-between gap-10 rounded-card bg-ink p-6 text-paper md:col-span-2 md:p-8 lg:col-span-3 motion-safe:lg:col-span-1 ${card}`}>
-              <T k="cta.subtitle" as="p" className="t-title" />
-              <div>
-                <Button to="/start-project" variant="light" size="lg"><T k="cta.primaryButton" /></Button>
-              </div>
-            </div>
-          </div>
+    <section ref={root} aria-labelledby="process-title" className="py-[clamp(90px,11vw,170px)]">
+      <header className="shell grid gap-y-8 lg:grid-cols-12 lg:items-end lg:gap-x-[var(--gap)]">
+        <T k="get_started.badge" as="p" className="sr-only" />
+        <div className="lg:col-span-7">
+          <Eyebrow className="mb-5">{lang === 'fr' ? 'Comment ça marche' : 'How it works'}</Eyebrow>
+          <Headline
+            id="process-title"
+            text={tr('get_started.title')}
+            className="t-display max-w-[12ch]"
+            editable={<T id="process-title" k="get_started.title" as="h2" className="t-display" />}
+          />
         </div>
+        <div data-rise className="flex flex-col items-start gap-7 lg:col-span-4 lg:col-start-9 lg:pb-3">
+          <T k="get_started.subtitle" as="p" className="t-lead text-ink" />
+          <Button to="/start-project"><T k="cta.primaryButton" /></Button>
+        </div>
+      </header>
 
-        {/* Scroll progress: the spark fills as the steps go by (pinned layout only). */}
-        <div aria-hidden="true" className={`shell hidden ${isEditing ? '' : 'motion-safe:lg:block'}`}>
-          <span className="block h-1.5 w-full overflow-hidden rounded-full bg-paper-3">
-            <span data-progress className="block h-full w-full origin-left rounded-full" style={{ background: 'linear-gradient(90deg, color-mix(in oklab, var(--brand-cyan) 20%, transparent), var(--brand-cyan))', transform: 'scaleX(0)' }} />
+      <div data-route className="shell relative mt-[clamp(56px,7vw,110px)]">
+        {/* The road (absolute, behind): pale track, the blue drawn part, and the rider */}
+        <div aria-hidden="true" className="pointer-events-none absolute inset-y-0 left-[calc(var(--margin)+6px)] w-[44px] lg:left-[calc(50%-60px)] lg:w-[120px]">
+          <svg data-road viewBox={`0 0 ${W} ${n * ROW}`} preserveAspectRatio="none" className="invisible h-full w-full overflow-visible">
+            <path d={d} fill="none" stroke="var(--paper-2)" strokeWidth="14" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
+            <path d={d} fill="none" stroke="var(--paper)" strokeWidth="2" strokeDasharray="2 10" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
+            <path data-drawn d={d} fill="none" stroke="var(--head)" strokeWidth="14" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
+          </svg>
+          <span data-rider className="absolute left-1/2 top-0 z-10 block h-11 w-11 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[var(--brand-blue,#2785B7)] ring-[6px] ring-paper shadow-[0_8px_20px_-8px_rgba(18,48,79,0.6)]">
+            <span className="absolute -right-3 -top-2 block h-3 w-7 rotate-[-35deg] rounded-full bg-cyan" />
           </span>
         </div>
+
+        <ol className="relative flex flex-col">
+          {STEP_IDS.map((id, i) => {
+            const Pic = PICTOGRAMS[id];
+            const right = i % 2 === 1;
+            return (
+              <li key={id} data-step aria-label={`${copy.step} ${i + 1}`} className="relative grid min-h-[clamp(220px,22vw,300px)] items-center pl-[68px] lg:grid-cols-2 lg:pl-0">
+                <span
+                  data-dot
+                  aria-hidden="true"
+                  className="absolute left-[6px] top-1/2 z-[5] grid h-11 w-11 -translate-y-1/2 place-items-center rounded-full bg-paper-2 text-[1rem] font-extrabold tabular text-ink transition-[background-color,color,transform] duration-500 ease-[var(--ease-spring)] lg:left-1/2 lg:-translate-x-1/2 [&.is-on]:scale-110 [&.is-on]:bg-navy [&.is-on]:text-white"
+                >
+                  {i + 1}
+                </span>
+                <div className={`${right ? 'lg:col-start-2 lg:pl-[clamp(80px,7vw,120px)]' : 'lg:pr-[clamp(80px,7vw,120px)]'}`}>
+                  <div data-card className="group flex items-center gap-5 rounded-[var(--r-card)] bg-paper-2 p-6 transition-transform duration-500 ease-[var(--ease-spring)] hover:-translate-y-1 hover:-rotate-1 md:p-8" style={{ '--paper': 'var(--paper-2)' }}>
+                    <div className="hidden w-[clamp(84px,7vw,110px)] shrink-0 transition-transform duration-700 ease-[var(--ease-spring)] group-hover:-rotate-6 group-hover:scale-110 sm:block">
+                      <Pic />
+                    </div>
+                    <div className="min-w-0">
+                      <T k={`get_started.labels.${id}`} as="h3" className="text-[clamp(1.6rem,2.2vw,2.3rem)] font-extrabold leading-[1.02] tracking-[-0.045em] text-head" />
+                      <T k={`processSteps.${id}`} fb={copy[id]} as="p" className="t-body mt-3 max-w-[40ch] text-ink" />
+                    </div>
+                  </div>
+                </div>
+              </li>
+            );
+          })}
+        </ol>
       </div>
     </section>
   );

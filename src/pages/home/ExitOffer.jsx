@@ -1,5 +1,6 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import Logo from '../../brand/Logo';
+import { isHolidaySeason } from '../../utils/festive';
 import Button from '../../components/ui/Button';
 import { T, useT } from '../../lib/content';
 import { useLenis } from '../../lib/SmoothScroll';
@@ -30,7 +31,9 @@ export default function ExitOffer() {
 
   useEffect(() => {
     // Check if already shown this session
-    if (sessionStorage.getItem('exitPopupShown')) {
+    let shown = false;
+    try { shown = Boolean(sessionStorage.getItem('exitPopupShown')); } catch { /* storage blocked */ }
+    if (shown) {
       setHasShown(true);
       return;
     }
@@ -40,7 +43,7 @@ export default function ExitOffer() {
       if (e.clientY <= 0 && !hasShown) {
         setIsVisible(true);
         setHasShown(true);
-        sessionStorage.setItem('exitPopupShown', 'true');
+        try { sessionStorage.setItem('exitPopupShown', 'true'); } catch { /* storage blocked */ }
       }
     };
 
@@ -129,7 +132,7 @@ export default function ExitOffer() {
           >
             <div data-in className="flex items-start justify-between gap-6">
               <div className="flex items-center gap-4">
-                <Logo variant="symbol" decorative className="h-9 w-auto" />
+                <Logo variant="symbol" festive={isHolidaySeason()} decorative className="h-9 w-auto" />
                 <span className="t-small inline-flex items-center gap-2 rounded-full bg-paper-2 px-3.5 py-1.5 text-ink-2">
                   <span aria-hidden="true" className="h-1.5 w-4 rounded-full" style={{ background: 'linear-gradient(90deg, transparent, var(--brand-cyan))' }} />
                   <T k="exitPopup.badge" />

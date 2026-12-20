@@ -1,4 +1,5 @@
 import { useMemo, useRef } from 'react';
+import { PageHero } from '../../brand/kit';
 import Page from '../../components/site/Page';
 import Button from '../../components/ui/Button';
 import { Reveal, SplitText } from '../../components/ui/Reveal';
@@ -10,36 +11,29 @@ import { INCEPTION_YEAR, CTA_ROUTE, DEFAULT_OBJECT_POSITION } from './data';
 
 /** Opening: the title, the lead and the two figures of the story so far. */
 function Opening({ count, c }) {
+  const { tr, lang } = useT();
   return (
-    <header className="shell pb-[clamp(40px,5vw,80px)] pt-[calc(var(--nav-h)+clamp(56px,9vw,150px))]">
-      <div className="grid gap-8 lg:grid-cols-12 lg:items-end lg:gap-[var(--gap)]">
-        <div className="lg:col-span-7">
-          <Reveal delay={0.1}>
-            <T k="journey.heroTag" fb="The Story So Far" as="p" className="t-small mb-6 text-ink-3" />
-          </Reveal>
-          <SplitText k="journey.title" as="h1" immediate delay={0.2} className="t-display" />
+    <PageHero
+        eyebrow={lang === 'fr' ? 'Notre histoire' : 'Our story'}
+      title={tr('journey.title')}
+      accent={1}
+      word={lang === 'fr' ? 'histoire' : 'story'}
+      tags={[lang === 'fr' ? '#notrehistoire' : '#ourstory', `#${INCEPTION_YEAR}`]}
+      lead={<T k="journey.subtitle" as="p" />}
+      editable={<T k="journey.title" as="h1" className="t-display" />}
+    >
+      <T k="journey.heroTag" fb="The Story So Far" as="p" className="sr-only" />
+      <dl className="grid w-full grid-cols-2 gap-4">
+        <div className="rounded-[var(--r-card)] bg-paper-2 p-5 md:p-6">
+          <dt className="t-small text-ink-2"><T k="journeyPage.statInception" fb={c.inception} /></dt>
+          <dd className="mt-3 font-[family-name:var(--font-display)] text-[clamp(2.2rem,3.6vw,3.4rem)] font-extrabold tracking-[-0.05em] leading-none tabular text-head">{INCEPTION_YEAR}</dd>
         </div>
-        <Reveal className="flex flex-col gap-8 lg:col-span-5 lg:col-start-8 lg:pb-3" delay={0.45} stagger={0.09}>
-          <T k="journey.subtitle" as="p" className="t-lead text-ink-2" />
-          <dl className="grid grid-cols-2 gap-[var(--gap)]">
-            <div className="rounded-card bg-paper-2 p-5 md:p-6">
-              <dt className="t-small text-ink-3"><T k="journeyPage.statInception" fb={c.inception} /></dt>
-              <dd className="t-headline tabular mt-3">{INCEPTION_YEAR}</dd>
-            </div>
-            <div className="rounded-card bg-paper-2 p-5 md:p-6">
-              <dt className="t-small text-ink-3"><T k="journeyPage.statMilestones" fb={c.milestones} /></dt>
-              <dd className="t-headline tabular mt-3">{count}</dd>
-            </div>
-          </dl>
-          <p className="t-small flex items-center gap-3 text-ink-3">
-            <span aria-hidden="true" className="relative block h-7 w-4 rounded-full border-[1.5px] border-current">
-              <span className="absolute left-1/2 top-1.5 h-1.5 w-1 -translate-x-1/2 animate-bounce rounded-full bg-current" />
-            </span>
-            <T k="journeyPage.scrollHint" fb={c.scrollHint} />
-          </p>
-        </Reveal>
-      </div>
-    </header>
+        <div className="rounded-[var(--r-card)] bg-paper-2 p-5 md:p-6">
+          <dt className="t-small text-ink-2"><T k="journeyPage.statMilestones" fb={c.milestones} /></dt>
+          <dd className="mt-3 font-[family-name:var(--font-display)] text-[clamp(2.2rem,3.6vw,3.4rem)] font-extrabold tracking-[-0.05em] leading-none tabular text-head">{count}</dd>
+        </div>
+      </dl>
+    </PageHero>
   );
 }
 

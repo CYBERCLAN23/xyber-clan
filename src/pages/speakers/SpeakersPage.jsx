@@ -1,4 +1,5 @@
 import { useCallback, useId, useMemo, useRef, useState } from 'react';
+import { PageHero, wordCount } from '../../brand/kit';
 import Page from '../../components/site/Page';
 import Button from '../../components/ui/Button';
 import { Reveal, Words } from '../../components/ui/Reveal';
@@ -36,26 +37,24 @@ function TitleLine({ k, className }) {
 
 function Intro() {
   const root = useRef(null);
-  const { isEditing } = useT();
-  useGSAP(() => {
-    if (isEditing || reducedMotion()) return;
-    gsap.timeline({ delay: 0.15 })
-      .from(root.current.querySelectorAll('h1 .xc-word'), { yPercent: 115, rotate: 4, duration: 1.15, stagger: 0.08, ease: EASE.out }, 0)
-      .from(root.current.querySelectorAll('[data-fade]'), { y: 24, autoAlpha: 0, duration: 1, ease: EASE.out }, 0.5);
-  }, { scope: root, dependencies: [isEditing] });
-
+  const { isEditing, tr, lang } = useT();
   return (
-    <header ref={root} className="shell pb-[clamp(64px,8vw,128px)] pt-[calc(var(--nav-h)+clamp(56px,9vw,150px))]">
-      <div className="grid gap-8 lg:grid-cols-12 lg:items-end lg:gap-[var(--gap)]">
-        <h1 className="t-display lg:col-span-8">
-          <TitleLine k="speakersPage.title" className="block text-ink-3" />
-          <TitleLine k="speakersPage.titleBold" className="block" />
-        </h1>
-        <div data-fade className="lg:col-span-4 lg:pb-3">
-          <T k="speakersPage.subtitle" as="p" className="t-lead text-ink-2" />
-        </div>
-      </div>
-    </header>
+    <div ref={root}>
+      <PageHero
+        eyebrow={lang === 'fr' ? 'Intervenants' : 'Speakers'}
+        title={`${tr('speakersPage.title')} ${tr('speakersPage.titleBold')}`}
+        accent={wordCount(tr('speakersPage.titleBold'))}
+        word={lang === 'fr' ? 'voix' : 'voices'}
+        tags={lang === 'fr' ? ['#speakers', '#scène'] : ['#speakers', '#onstage']}
+        lead={<T k="speakersPage.subtitle" as="p" />}
+        editable={(
+          <h1 className="t-display">
+            <TitleLine k="speakersPage.title" className="block" />
+            <TitleLine k="speakersPage.titleBold" className="block" />
+          </h1>
+        )}
+      />
+    </div>
   );
 }
 

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { isHolidaySeason } from '../utils/festive';
+import { createLedges } from './snowLedges';
 
 /**
  * Festive snowfall (active only in the holiday season, see utils/festive).
@@ -10,9 +11,12 @@ import { isHolidaySeason } from '../utils/festive';
  * sprite, so a frame is only image copies. White on dark grounds, brand blue
  * and cyan on paper. Never intercepts clicks, pauses when the tab is hidden,
  * and is off for reduced motion.
+ *
+ * Snow settles and piles up on buttons; a press shakes it off, and some
+ * buttons are frozen (see snowLedges).
  */
-const COUNT_DESKTOP = 70;
-const COUNT_MOBILE = 32;
+const COUNT_DESKTOP = 28;
+const COUNT_MOBILE = 14;
 const SPRITE = 64; // sprite size in px, drawn scaled down
 
 const reduced = () =>
@@ -95,6 +99,7 @@ export default function Snowfall() {
     let flakes = [];
     let raf = 0;
     let last = 0;
+    const ledges = createLedges();
 
     const make = (initial) => {
       const depth = Math.random(); // 0 = far, 1 = near
@@ -138,14 +143,24 @@ export default function Snowfall() {
       // A slow gust that comes and goes; near flakes feel it more.
       const gust = Math.sin(t / 5200) * 0.6 + Math.sin(t / 1900) * 0.25;
 
+      ledges.update(t, h);
       ctx.clearRect(0, 0, w, h);
+      ctx.globalAlpha = 1;
+      ledges.drawLedges(ctx, dark, dt);
+
       for (const f of flakes) {
+        const prevY = f.y;
         f.y += f.speed * dt;
         f.phase += dt * (f.far ? 0.5 : 0.9);
         f.x += gust * (f.far ? 6 : 18) * dt;
         f.rot += f.spin * dt;
         const x = f.x + Math.sin(f.phase) * f.sway;
         if (f.y > h + f.size) Object.assign(f, make(false));
+        // A crystal that reaches a button settles there instead of falling on.
+        else if (ledges.tryLand(x, f.y, prevY, f.size)) {
+          Object.assign(f, make(false));
+          continue;
+        }
         if (f.x < -40) f.x += w + 80;
         else if (f.x > w + 40) f.x -= w + 80;
 
@@ -166,6 +181,7 @@ export default function Snowfall() {
         }
       }
       ctx.globalAlpha = 1;
+      ledges.drawParticles(ctx, dark, dt);
     };
 
     const start = () => {
@@ -184,6 +200,7 @@ export default function Snowfall() {
     document.addEventListener('visibilitychange', onVisibility);
     return () => {
       cancelAnimationFrame(raf);
+      ledges.destroy();
       window.removeEventListener('resize', resize);
       document.removeEventListener('visibilitychange', onVisibility);
     };

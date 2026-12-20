@@ -70,7 +70,7 @@ export default function ContactDock() {
               </li>
             ))}
             <li>
-              <a href={`mailto:${tr('footer.cta.email') || 'xyberclandev@gmail.com'}`} className="flex items-center gap-3 rounded-[18px] px-4 py-3 transition-colors hover:bg-white/10">
+              <a href={`mailto:${tr('footer.cta.email') || 'contact@xyberclan.dev'}`} className="flex items-center gap-3 rounded-[18px] px-4 py-3 transition-colors hover:bg-white/10">
                 <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-white/10" aria-hidden="true">
                   <svg viewBox="0 0 20 20" className="h-4.5 w-4.5"><path d="M3 5.5h14v9H3zM3.5 6l6.5 5 6.5-5" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" /></svg>
                 </span>

@@ -1,5 +1,6 @@
 import { useCallback, useId, useMemo, useRef, useState } from 'react';
 import Page from '../../components/site/Page';
+import { PageHero, wordCount } from '../../brand/kit';
 import Button from '../../components/ui/Button';
 import { Reveal, Words } from '../../components/ui/Reveal';
 import { T, useT } from '../../lib/content';
@@ -51,14 +52,13 @@ function TitleLine({ k, className }) {
 /* ── Opening: the title, then the whole clan drawn as the mark's figure ── */
 function Intro({ members, c, onOpen }) {
   const root = useRef(null);
-  const { lang, isEditing } = useT();
+  const { lang, isEditing, tr } = useT();
   const value = useValue();
 
   useGSAP(() => {
     if (isEditing || reducedMotion()) return;
     const q = (s) => root.current.querySelectorAll(s);
-    gsap.timeline({ delay: 0.15 })
-      .from(q('h1 .xc-word'), { yPercent: 115, rotate: 4, duration: 1.15, stagger: 0.07, ease: EASE.out }, 0)
+    gsap.timeline({ delay: 0.3 })
       .from(q('[data-fade]'), { y: 24, autoAlpha: 0, duration: 1, stagger: 0.08, ease: EASE.out }, 0.45)
       .from(q('[data-body]'), { scaleY: 0, scaleX: 0.55, transformOrigin: '50% 100%', duration: 1.3, stagger: 0.07, ease: 'elastic.out(1, 0.55)' }, 0.6)
       .from(q('[data-head]'), { yPercent: -260, autoAlpha: 0, duration: 1.1, stagger: 0.07, ease: 'bounce.out' }, 0.75)
@@ -66,18 +66,23 @@ function Intro({ members, c, onOpen }) {
   }, { scope: root, dependencies: [isEditing] });
 
   return (
-    <header ref={root} className="shell pb-[clamp(88px,11vw,180px)] pt-[calc(var(--nav-h)+clamp(56px,9vw,150px))]">
-      <div className="grid gap-8 lg:grid-cols-12 lg:items-end lg:gap-[var(--gap)]">
-        <h1 className="t-display lg:col-span-8">
-          <TitleLine k="teamPage.title" className="block text-ink-3" />
+    <>
+    <PageHero
+        eyebrow={lang === 'fr' ? 'Notre équipe' : 'The team'}
+      title={`${tr('teamPage.title')} ${tr('teamPage.titleBold')}`}
+      accent={wordCount(tr('teamPage.titleBold'))}
+      word={lang === 'fr' ? 'clan' : 'clan'}
+      tags={lang === 'fr' ? ['#leclan', '#ingénieurs'] : ['#theclan', '#engineers']}
+      lead={<T k="teamPage.subtitle" as="p" />}
+      editable={(
+        <h1 className="t-display">
+          <TitleLine k="teamPage.title" className="block" />
           <TitleLine k="teamPage.titleBold" className="block" />
         </h1>
-        <div data-fade className="lg:col-span-4 lg:pb-3">
-          <T k="teamPage.subtitle" as="p" className="t-lead text-ink-2" />
-        </div>
-      </div>
-
-      <div className="mt-[clamp(64px,8vw,136px)]">
+      )}
+    />
+    <section ref={root} aria-label={c.indexLabel} className="shell pb-[clamp(88px,11vw,180px)] pt-[clamp(64px,8vw,120px)]">
+      <div>
         <T data-fade k="teamPage.indexLabel" fb={c.indexLabel} as="p" className="t-small text-ink-3" />
         <ul className="mt-8 grid grid-cols-5 gap-x-[clamp(10px,1.6vw,28px)] gap-y-10 sm:grid-cols-9">
           {members.map((m) => {
@@ -100,7 +105,8 @@ function Intro({ members, c, onOpen }) {
           })}
         </ul>
       </div>
-    </header>
+    </section>
+    </>
   );
 }
 

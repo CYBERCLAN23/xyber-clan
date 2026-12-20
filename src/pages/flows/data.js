@@ -134,4 +134,4 @@ export const CAREER_STEPS_FR = {
 
 export const WHATSAPP_PROJECT = '237654269488';
 export const WHATSAPP_PARTNERS = '237696814391';
-export const EMAIL = 'xyberclandev@gmail.com';
+export const EMAIL = 'contact@xyberclan.dev';

@@ -1,4 +1,5 @@
 import { useRef, useState } from 'react';
+import { PageHero } from '../brand/kit';
 import Page from '../components/site/Page';
 import Button from '../components/ui/Button';
 import Link from '../components/ui/Link';
@@ -7,7 +8,7 @@ import { T, useT } from '../lib/content';
 import { useScrollTo } from '../lib/SmoothScroll';
 import { gsap, ScrollTrigger, useGSAP, reducedMotion } from '../lib/motion';
 
-const EMAIL = 'xyberclandev@gmail.com';
+const EMAIL = 'contact@xyberclan.dev';
 
 /* Local copy (EN/FR). Every string renders through <T>, so it stays editable in the CMS. */
 const COPY = {
@@ -119,19 +120,18 @@ function LegalDocument({ doc, otherPath }) {
   return (
     <Page title={tr(`${base}.title`, d.title)} description={tr(`${base}.meta`, d.meta)}>
       <div ref={root}>
-        <header className="shell pt-[calc(var(--nav-h)+clamp(56px,9vw,150px))] pb-[clamp(56px,7vw,112px)]">
-          <div className="grid gap-8 lg:grid-cols-12 lg:items-end lg:gap-[var(--gap)]">
-            {isEditing ? (
-              <T k={`${base}.title`} fb={d.title} as="h1" className="t-display lg:col-span-8" />
-            ) : (
-              <SplitText text={tr(`${base}.title`, d.title)} as="h1" immediate delay={0.15} className="t-display lg:col-span-8" />
-            )}
-            <Reveal className="flex flex-col gap-4 lg:col-span-4 lg:pb-3" delay={0.45}>
-              <T k={`${base}.lead`} fb={d.lead} as="p" className="t-lead text-ink-2" />
-              <T k="legal.updated" fb={copy.updated} as="p" className="t-small text-ink-3" />
-            </Reveal>
-          </div>
-        </header>
+        <PageHero
+        eyebrow={lang === 'fr' ? 'Mentions légales' : 'Legal'}
+          title={tr(`${base}.title`, d.title)}
+          accent={1}
+          word={lang === 'fr' ? 'légal' : 'legal'}
+          tags={['#' + (lang === 'fr' ? 'transparence' : 'transparency')]}
+          lead={<T k={`${base}.lead`} fb={d.lead} as="p" />}
+          editable={<T k={`${base}.title`} fb={d.title} as="h1" className="t-display" />}
+        >
+          <T k="legal.updated" fb={copy.updated} as="p" className="t-small text-ink-3" />
+        </PageHero>
+        <div className="h-[clamp(56px,7vw,112px)]" />
 
         <div className="shell grid gap-y-12 pb-[var(--section)] lg:grid-cols-12 lg:gap-x-[var(--gap)]">
           <aside className="lg:col-span-3">

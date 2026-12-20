@@ -1,4 +1,5 @@
 import { useRef } from 'react';
+import { PageHero } from '../../brand/kit';
 import Page from '../../components/site/Page';
 import { SplitText, Reveal } from '../../components/ui/Reveal';
 import { T, Img, useT } from '../../lib/content';
@@ -42,7 +43,7 @@ function WallTile({ id, name, role, cursor, onGo, children }) {
 
 function Intro({ c }) {
   const root = useRef(null);
-  const { isEditing } = useT();
+  const { isEditing, tr, lang } = useT();
   const scrollTo = useScrollTo();
 
   useGSAP(() => {
@@ -55,14 +56,17 @@ function Intro({ c }) {
   }, { scope: root, dependencies: [isEditing] });
 
   return (
-    <header ref={root} className="shell pt-[calc(var(--nav-h)+clamp(56px,9vw,150px))]">
-      <div className="grid gap-8 lg:grid-cols-12 lg:items-end lg:gap-[var(--gap)]">
-        <SplitText k="partnersPage.title" as="h1" immediate delay={0.15} className="t-display lg:col-span-8" />
-        <Reveal className="lg:col-span-4 lg:pb-3" delay={0.5}>
-          <T k="partnersPage.hero.description" fb={c.heroDescription} as="p" className="t-lead text-ink-2" />
-        </Reveal>
-      </div>
-
+    <>
+    <PageHero
+        eyebrow={lang === 'fr' ? 'Partenaires' : 'Partners'}
+      title={tr('partnersPage.title')}
+      accent={1}
+      word={lang === 'fr' ? 'alliés' : 'allies'}
+      tags={lang === 'fr' ? ['#partenaires', '#ensemble'] : ['#partners', '#together']}
+      lead={<T k="partnersPage.hero.description" fb={c.heroDescription} as="p" />}
+      editable={<T k="partnersPage.title" as="h1" className="t-display" />}
+    />
+    <header ref={root} className="shell">
       <div className="mt-[clamp(48px,6vw,104px)]">
         <T k="partnersPage.wallLabel" fb={c.wallLabel} as="p" className="t-small mb-5 text-ink-3" />
         <ul data-wall className="grid gap-[var(--gap)] sm:grid-cols-3">
@@ -81,6 +85,7 @@ function Intro({ c }) {
         </ul>
       </div>
     </header>
+    </>
   );
 }
 
