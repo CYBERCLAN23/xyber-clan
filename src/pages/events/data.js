@@ -23,6 +23,10 @@ export const SPEAKERS_ROUTE = '/speakers';
  * ("YYYY-MM-DD", or "YYYY-MM" when only the month is known).
  */
 export const EVENT_DATES = {
+  13: '2026-09',
+  14: '2026-10',
+  15: '2026-10',
+  16: '2026-10',
   12: '2026-07-10',
   11: '2026-06',
   9: '2026-02',

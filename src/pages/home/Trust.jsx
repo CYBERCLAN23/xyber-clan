@@ -11,6 +11,7 @@ const COPY = {
     eyebrow: 'Our partners & sponsors',
     title: 'Thank you for believing in us.',
     lead: 'Each of these organisations opened a door for us. So we wrote them a card. Drag them around.',
+    lang: 'en',
     dear: 'Thank you,',
     note: 'for opening a door for us.',
     sign: 'The XyberClan team',
@@ -21,6 +22,7 @@ const COPY = {
     eyebrow: 'Nos partenaires & sponsors',
     title: 'Merci de croire en nous.',
     lead: 'Chacune de ces organisations nous a ouvert une porte. Alors nous leur avons écrit une carte. Déplacez-les.',
+    lang: 'fr',
     dear: 'Merci,',
     note: 'de nous avoir ouvert une porte.',
     sign: 'L’équipe XyberClan',
@@ -29,23 +31,27 @@ const COPY = {
   },
 };
 
-/* Where each postcard lands on the table (large screens), and its tilt. */
-const SPOTS = [
-  { left: '2%', top: 40, rot: -6 },
-  { left: '34%', top: 0, rot: 4 },
-  { left: '66%', top: 50, rot: -3 },
-  { left: '8%', top: 330, rot: 3 },
-  { left: '39%', top: 300, rot: -5 },
-  { left: '70%', top: 350, rot: 6 },
-];
+/* Where each postcard lands on the table (large screens): four to a row, each a little off. */
+const JIT = [[0, 30, -6], [1, 0, 4], [-1, 46, -3], [0, 12, 5], [1, 36, 3], [-1, 6, -5], [0, 40, 6], [1, 14, -4]];
+const ROW_H = 290;
+const spotFor = (i) => {
+  const [dx, dy, rot] = JIT[i % JIT.length];
+  return { left: `${(i % 4) * 25 + dx}%`, top: Math.floor(i / 4) * ROW_H + dy, rot };
+};
 
 /** The stamp: the partner's logo inside a scalloped white frame. */
-export function Stamp({ logo }) {
+export function Stamp({ logo, mark, tone = '#1e3762' }) {
   return (
     <span className="relative block h-[84px] w-[72px] shrink-0 bg-white p-[6px] [mask:radial-gradient(circle_at_center,#000_62%,transparent_64%)_-4px_-4px/8px_8px,linear-gradient(#000,#000)_4px_4px/calc(100%-8px)_calc(100%-8px)_no-repeat] [mask-composite:add]">
-      <span className="grid h-full w-full place-items-center bg-paper">
-        <img src={logo} alt="" loading="lazy" decoding="async" className="h-[70%] w-[70%] object-contain" />
-      </span>
+      {logo ? (
+        <span className="grid h-full w-full place-items-center bg-paper">
+          <img src={logo} alt="" loading="lazy" decoding="async" className="h-[70%] w-[70%] object-contain" />
+        </span>
+      ) : (
+        <span className="grid h-full w-full place-items-center px-1 text-center text-[0.8rem] font-extrabold leading-none tracking-[-0.02em] text-white" style={{ background: tone }}>
+          {mark}
+        </span>
+      )}
     </span>
   );
 }
@@ -64,28 +70,28 @@ export function Postmark({ id }) {
 }
 
 function Postcard({ p, i, copy, visit }) {
-  const spot = SPOTS[i % SPOTS.length];
+  const spot = spotFor(i);
   return (
     <li
       data-card
-      className="w-[min(86vw,380px)] shrink-0 snap-center lg:absolute lg:left-[var(--l)] lg:top-[var(--t)] lg:w-[min(30%,400px)]"
+      className="w-[min(86vw,380px)] shrink-0 snap-center lg:absolute lg:left-[var(--l)] lg:top-[var(--t)] lg:w-[min(24%,340px)]"
       style={{ '--l': spot.left, '--t': `${spot.top}px`, '--r': `${spot.rot}deg` }}
     >
-      <div data-lift className="relative flex aspect-[3/2] cursor-grab flex-col justify-between overflow-hidden rounded-[18px] bg-paper-2 p-6 shadow-[0_26px_50px_-28px_rgba(18,48,79,0.55)] active:cursor-grabbing lg:[rotate:var(--r)]">
+      <div data-lift className="relative flex min-h-[230px] cursor-grab flex-col justify-between gap-6 overflow-hidden rounded-[18px] bg-paper-2 p-6 shadow-[0_26px_50px_-28px_rgba(18,48,79,0.55)] active:cursor-grabbing lg:[rotate:var(--r)]">
         <Postmark id={`pm-${i}`} />
         <div className="flex items-start justify-between gap-4">
-          <p className="pt-1 text-[clamp(1.6rem,2vw,2rem)] font-extrabold leading-[1] tracking-[-0.045em] text-ink">
+          <p className="pt-1 text-[clamp(1.35rem,1.6vw,1.7rem)] font-extrabold leading-[1] tracking-[-0.045em] text-ink">
             {copy.dear}
             <span className="mt-1 block text-head">{p.name}</span>
           </p>
-          <Stamp logo={p.logo} />
+          <Stamp logo={p.logo} mark={p.mark} tone={p.tone} />
         </div>
         <div className="flex items-end justify-between gap-4">
           <p className="max-w-[20ch] text-[0.98rem] leading-snug text-ink">
-            {copy.note}
+            {(p.role && p.role[copy.lang]) || copy.note}
             <span className="mt-2 block text-[0.85rem] font-bold text-ink-2">— {copy.sign}</span>
           </p>
-          <a
+          {p.url && <a
             href={p.url}
             target="_blank"
             rel="noopener noreferrer"
@@ -94,7 +100,7 @@ function Postcard({ p, i, copy, visit }) {
             className="shrink-0 rounded-full bg-paper px-3.5 py-2 text-[0.82rem] font-bold text-ink transition-colors hover:bg-head hover:text-white"
           >
             {visit} ↗
-          </a>
+          </a>}
         </div>
       </div>
     </li>
@@ -185,7 +191,7 @@ export default function Trust() {
           <T data-rise k="trust.thanksLead" fb={copy.lead} as="p" className="t-lead mt-7 max-w-[42ch] text-ink" />
         </div>
 
-        <ul data-table className="relative -mx-[var(--margin)] mt-[clamp(48px,6vw,90px)] flex snap-x snap-mandatory gap-5 overflow-x-auto px-[var(--margin)] pb-8 pt-4 [scrollbar-width:none] lg:mx-auto lg:block lg:h-[640px] lg:max-w-[1400px] lg:overflow-visible lg:p-0 [&::-webkit-scrollbar]:hidden">
+        <ul data-table style={{ '--table-h': `${Math.ceil(partners.length / 4) * ROW_H + 240}px` }} className="relative -mx-[var(--margin)] mt-[clamp(48px,6vw,90px)] flex snap-x snap-mandatory gap-5 overflow-x-auto px-[var(--margin)] pb-8 pt-4 [scrollbar-width:none] lg:mx-auto lg:block lg:h-[var(--table-h)] lg:max-w-[1400px] lg:overflow-visible lg:p-0 [&::-webkit-scrollbar]:hidden">
           {partners.map((p, i) => <Postcard key={p.name} p={p} i={i} copy={copy} visit={visit} />)}
         </ul>
 

@@ -3,6 +3,7 @@ import Page from '../../components/site/Page';
 import { PageHero, wordCount } from '../../brand/kit';
 import { ClanCircle } from '../../brand/heroStages';
 import Button from '../../components/ui/Button';
+import Link from '../../components/ui/Link';
 import { Reveal, Words } from '../../components/ui/Reveal';
 import { T, useT } from '../../lib/content';
 import { useCMS } from '../../context/CMSContext';
@@ -112,61 +113,47 @@ function Intro({ members, c, onOpen }) {
   );
 }
 
-/* ── One member card. Founders are large and carry an excerpt. ── */
-function MemberCard({ m, c, large, onOpen }) {
+/* ── Founders: tall portraits, first name set up the side like a film credit ── */
+function FounderCard({ m, c, onOpen }) {
   const media = useRef(null);
   const { lang, isEditing } = useT();
   const value = useValue();
   const name = nameCase(value(`${lang}.teamPage.members.${m.id}.name`, m.fb.name));
   const lift = isEditing ? 'relative z-[2]' : '';
-
   return (
     <article className="group relative">
-      <div ref={media} data-media className={`overflow-hidden bg-paper-2 ${large ? 'rounded-media' : 'rounded-card'}`}>
-        <div data-rise className="will-change-transform">
-          <Portrait
-            ck={`${lang}.teamPage.members.${m.id}.image`}
-            src={m.fb.image}
-            alt={name}
-            focus={m.frame.focus}
-            zoom={m.frame.zoom}
-            center={m.frame.center}
-            soon={c.portraitSoon}
-            className="aspect-[4/5] transition-transform duration-[1.2s] ease-[var(--ease-out)] group-hover:scale-[1.04]"
-          />
-        </div>
-        {!isEditing && (
-          <span aria-hidden="true" className="pointer-events-none absolute bottom-4 left-4 inline-flex h-10 translate-y-3 items-center gap-2 rounded-full bg-paper px-4 text-[0.92rem] text-ink opacity-0 shadow-[0_12px_30px_-12px_rgba(0,0,0,0.35)] transition-all duration-500 ease-[var(--ease-out)] group-hover:translate-y-0 group-hover:opacity-100">
-            <T k="teamPage.clickForMore" />
-          </span>
-        )}
-      </div>
-
-      <div className="mt-5 flex items-start justify-between gap-4">
-        <div className={`min-w-0 ${lift}`}>
-          <Field ck={`${lang}.teamPage.members.${m.id}.name`} fb={m.fb.name} format={nameCase} as="h3" className="t-title" />
-          <Field ck={`${lang}.teamPage.members.${m.id}.role`} fb={m.fb.role} as="p" className="t-small mt-1.5 text-ink-2" />
-        </div>
-        <span aria-hidden="true" className={`${large ? 'grid' : 'hidden sm:grid'} h-11 w-11 shrink-0 place-items-center rounded-full bg-paper-2 text-ink transition-colors duration-500 group-hover:bg-ink group-hover:text-paper`}>
-          <RoundIcon d={ICON.plus} className="transition-transform duration-500 ease-[var(--ease-spring)] group-hover:rotate-90" />
+      <div className="flex items-stretch gap-[clamp(8px,1vw,16px)]">
+        <span aria-hidden="true" className="select-none whitespace-nowrap text-[clamp(2.6rem,4.6vw,4.6rem)] font-extrabold leading-[0.85] tracking-[-0.05em] text-head [writing-mode:vertical-rl] rotate-180">
+          {SHORT_NAMES[m.id] || name.split(' ')[0]}
         </span>
+        <div ref={media} data-media className="relative flex-1 overflow-hidden rounded-media bg-paper-2">
+          <div data-rise className="will-change-transform">
+            <Portrait
+              ck={`${lang}.teamPage.members.${m.id}.image`}
+              src={m.fb.image}
+              alt={name}
+              focus={m.frame.focus}
+              zoom={m.frame.zoom}
+              center={m.frame.center}
+              soon={c.portraitSoon}
+              className="aspect-[3/4] transition-transform duration-[1.2s] ease-[var(--ease-out)] group-hover:scale-[1.04]"
+            />
+          </div>
+          <span className="absolute right-4 top-4 rotate-[6deg] rounded-full bg-head px-3.5 py-1.5 text-[0.82rem] font-extrabold text-white transition-transform duration-500 ease-[var(--ease-spring)] group-hover:rotate-[-4deg] dark:text-[#0b1824]">
+            {lang === 'fr' ? 'Co-fondateur' : 'Co-founder'}
+          </span>
+        </div>
       </div>
-      {large && (
-        <Field ck={`${lang}.teamPage.members.${m.id}.description`} fb={m.fb.description} as="p" multiline className={`t-body mt-4 line-clamp-3 max-w-[46ch] text-ink-2 ${lift}`} />
-      )}
-
-      <button
-        type="button"
-        onClick={() => onOpen(m.id, media.current)}
-        aria-label={`${c.openProfile}: ${name}`}
-        data-cursor="Open"
-        className={`absolute inset-0 z-[1] ${large ? 'rounded-media' : 'rounded-card'} outline-offset-4`}
-      />
+      <div className={`mt-5 pl-[clamp(44px,5.6vw,80px)] ${lift}`}>
+        <Field ck={`${lang}.teamPage.members.${m.id}.name`} fb={m.fb.name} format={nameCase} as="h3" className="t-title" />
+        <Field ck={`${lang}.teamPage.members.${m.id}.role`} fb={m.fb.role} as="p" className="t-small mt-1.5 text-head" />
+        <Field ck={`${lang}.teamPage.members.${m.id}.description`} fb={m.fb.description} as="p" multiline className="t-body mt-4 line-clamp-3 max-w-[46ch] text-ink" />
+      </div>
+      <button type="button" onClick={() => onOpen(m.id, media.current)} aria-label={`${c.openProfile}: ${name}`} data-cursor="Open" className="absolute inset-0 z-[1] rounded-media outline-offset-4" />
     </article>
   );
 }
 
-/* ── Founders: big portraits that rise into their frames as the page scrolls ── */
 function Founders({ members, c, onOpen }) {
   const root = useRef(null);
   const { isEditing } = useT();
@@ -187,14 +174,14 @@ function Founders({ members, c, onOpen }) {
   return (
     <section ref={root} aria-labelledby="founders-title" className="shell pb-[var(--section)]">
       <div className="grid gap-y-5 lg:grid-cols-12 lg:gap-x-[var(--gap)]">
-        <T k="teamPage.foundersLabel" fb={c.foundersLabel} as="p" className="t-small text-ink-3 lg:col-span-3 lg:pt-3" />
-        <Heading id="founders-title" k="teamPage.foundersTitle" fb={c.foundersTitle} className="t-headline lg:col-span-9 lg:max-w-[16ch]" />
+        <T k="teamPage.foundersLabel" fb={c.foundersLabel} as="p" className="t-small text-ink-2 lg:col-span-3 lg:pt-3" />
+        <Heading id="founders-title" k="teamPage.foundersTitle" fb={c.foundersTitle} className="t-headline text-head lg:col-span-9 lg:max-w-[16ch]" />
       </div>
       <ul className="mt-[clamp(48px,6vw,104px)] grid gap-x-[var(--gap)] gap-y-16 md:grid-cols-3">
         {members.map((m, i) => (
           <li key={m.id} className={i === 1 ? 'md:pt-[clamp(56px,9vw,160px)]' : i === 2 ? 'md:pt-[clamp(24px,4vw,72px)]' : ''}>
             <div data-text>
-              <MemberCard m={m} c={c} large onOpen={onOpen} />
+              <FounderCard m={m} c={c} onOpen={onOpen} />
             </div>
           </li>
         ))}
@@ -203,18 +190,70 @@ function Founders({ members, c, onOpen }) {
   );
 }
 
+/* ── A clan member as a trading card: portrait on the front, role and skills on the back ── */
+function ClanCard({ m, c, onOpen }) {
+  const media = useRef(null);
+  const { lang, isEditing } = useT();
+  const value = useValue();
+  const name = nameCase(value(`${lang}.teamPage.members.${m.id}.name`, m.fb.name));
+  const skills = (m.expertise || []).slice(0, 4);
+  const flip = isEditing ? '' : 'group-hover:[transform:rotateY(180deg)] group-focus-within:[transform:rotateY(180deg)]';
+  return (
+    <article className="group relative [perspective:1200px]">
+      <div className={`relative transition-transform duration-700 ease-[var(--ease-out)] [transform-style:preserve-3d] ${flip}`}>
+        <div ref={media} className="relative overflow-hidden rounded-card bg-paper-2 [backface-visibility:hidden]">
+          <Portrait
+            ck={`${lang}.teamPage.members.${m.id}.image`}
+            src={m.fb.image}
+            alt={name}
+            focus={m.frame.focus}
+            zoom={m.frame.zoom}
+            center={m.frame.center}
+            soon={c.portraitSoon}
+            className="aspect-[4/5]"
+          />
+          <span className="absolute inset-x-3 bottom-3 flex items-center justify-between gap-3 rounded-full bg-paper-2 py-2 pl-4 pr-2">
+            <span className="truncate text-[0.95rem] font-extrabold tracking-[-0.02em] text-ink">{SHORT_NAMES[m.id] || name}</span>
+            <span aria-hidden="true" className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-head text-white dark:text-[#0b1824]">
+              <RoundIcon d={ICON.plus} />
+            </span>
+          </span>
+        </div>
+        {!isEditing && (
+          <div aria-hidden="true" className="absolute inset-0 flex flex-col justify-between overflow-hidden rounded-card bg-navy p-[clamp(18px,2vw,28px)] text-white [backface-visibility:hidden] [transform:rotateY(180deg)]">
+            <div>
+              <p className="text-[0.82rem] font-semibold text-cyan">{lang === 'fr' ? 'Membre du clan' : 'Clan member'}</p>
+              <p className="mt-2 text-[clamp(1.3rem,1.9vw,1.8rem)] font-extrabold leading-[1.05] tracking-[-0.04em]">{name}</p>
+              <p className="mt-2 text-[0.95rem] leading-snug text-white/80">{m.fb.role}</p>
+            </div>
+            <ul className="flex flex-wrap gap-1.5">
+              {skills.map((sk) => <li key={sk} className="rounded-full bg-white/12 px-3 py-1.5 text-[0.8rem] font-semibold">{sk}</li>)}
+            </ul>
+            <p className="text-[0.9rem] font-bold text-cyan">{lang === 'fr' ? 'Ouvrir le profil +' : 'Open profile +'}</p>
+          </div>
+        )}
+      </div>
+      <div className={`mt-4 ${isEditing ? 'relative z-[2]' : 'sr-only'}`}>
+        <Field ck={`${lang}.teamPage.members.${m.id}.name`} fb={m.fb.name} format={nameCase} as="h3" className="t-title" />
+        <Field ck={`${lang}.teamPage.members.${m.id}.role`} fb={m.fb.role} as="p" className="t-small mt-1.5 text-ink-2" />
+      </div>
+      <button type="button" onClick={() => onOpen(m.id, media.current)} aria-label={`${c.openProfile}: ${name}`} data-cursor="Open" className="absolute inset-0 z-[1] rounded-card outline-offset-4" />
+    </article>
+  );
+}
+
 /* ── The rest of the clan ── */
 function Clan({ members, c, onOpen }) {
   return (
     <section aria-labelledby="clan-title" className="shell pb-[var(--section)]">
       <div className="grid gap-y-5 lg:grid-cols-12 lg:gap-x-[var(--gap)]">
-        <T k="teamPage.clanLabel" fb={c.clanLabel} as="p" className="t-small text-ink-3 lg:col-span-3 lg:pt-3" />
-        <Heading id="clan-title" k="teamPage.clanTitle" fb={c.clanTitle} className="t-headline lg:col-span-9 lg:max-w-[18ch]" />
+        <T k="teamPage.clanLabel" fb={c.clanLabel} as="p" className="t-small text-ink-2 lg:col-span-3 lg:pt-3" />
+        <Heading id="clan-title" k="teamPage.clanTitle" fb={c.clanTitle} className="t-headline text-head lg:col-span-9 lg:max-w-[18ch]" />
       </div>
-      <Reveal as="ul" stagger={0.08} className="mt-[clamp(48px,6vw,104px)] grid grid-cols-2 gap-x-[var(--gap)] gap-y-14 lg:grid-cols-3">
-        {members.map((m) => (
-          <li key={m.id}>
-            <MemberCard m={m} c={c} onOpen={onOpen} />
+      <Reveal as="ul" stagger={0.08} className="mt-[clamp(48px,6vw,104px)] grid grid-cols-2 gap-[var(--gap)] lg:grid-cols-3">
+        {members.map((m, i) => (
+          <li key={m.id} className={i % 3 === 1 ? 'lg:translate-y-[clamp(24px,4vw,64px)]' : ''}>
+            <ClanCard m={m} c={c} onOpen={onOpen} />
           </li>
         ))}
       </Reveal>
@@ -222,19 +261,81 @@ function Clan({ members, c, onOpen }) {
   );
 }
 
-/* ── Closing colour field ── */
-function Closing({ c }) {
+/* ── Closing: build your squad. Pick the skills you need; the members who have them step forward. ── */
+const SQUAD = [
+  { id: 'web', en: 'Websites', fr: 'Sites web', words: ['fullstack', 'front', 'web', 'développeur', 'developer'] },
+  { id: 'security', en: 'Security', fr: 'Sécurité', words: ['cyber', 'security', 'sécurité', 'red team'] },
+  { id: 'design', en: 'Design', fr: 'Design', words: ['design', 'ui', 'ux', 'visual', 'visuel', 'canva'] },
+  { id: 'cloud', en: 'Cloud & networks', fr: 'Cloud & réseaux', words: ['devops', 'network', 'réseau', 'systems', 'systèmes', 'cloud', 'it'] },
+  { id: 'ai', en: 'AI & data', fr: 'IA & données', words: ['ai', 'ia', 'data', 'données'] },
+  { id: 'events', en: 'Events', fr: 'Événements', words: ['event', 'événement', 'media', 'organis', 'content', 'contenu'] },
+];
+
+function Closing({ c, members }) {
+  const { lang } = useT();
+  const value = useValue();
+  const root = useRef(null);
+  const [picked, setPicked] = useState(['web', 'security']);
+  const toggle = (id) => setPicked((p) => (p.includes(id) ? p.filter((x) => x !== id) : [...p, id]));
+  const fits = (m) => {
+    const hay = `${m.fb.role} ${(m.expertise || []).join(' ')}`.toLowerCase();
+    return picked.some((id) => SQUAD.find((s) => s.id === id).words.some((w) => new RegExp(`(^|[^a-zà-ÿ])${w}`).test(hay)));
+  };
+  const squad = members.filter(fits);
+  const services = picked.map((id) => ({ web: 'web', security: 'cybersec', design: 'design', cloud: 'hardware', ai: 'web', events: 'training' }[id]));
+
   return (
-    <section className="bg-cyan text-on-cyan">
-      <div className="shell grid gap-10 py-[clamp(96px,12vw,200px)] lg:grid-cols-12 lg:items-end lg:gap-x-[var(--gap)]">
-        <Heading k="teamPage.ctaTitle" fb={c.ctaTitle} className="t-display lg:col-span-8 lg:max-w-[13ch]" />
-        <Reveal className="flex flex-col gap-7 lg:col-span-4 lg:pb-3">
-          <T k="teamPage.ctaLead" fb={c.ctaLead} as="p" className="t-lead" />
-          <div className="flex flex-wrap gap-3">
-            <Button to="/start-project" variant="onColor" size="lg"><T k="teamPage.ctaStart" fb={c.ctaStart} /></Button>
-            <Button to="/careers/community-manager" variant="light" size="lg" arrow={false}><T k="teamPage.ctaJoin" fb={c.ctaJoin} /></Button>
+    <section ref={root} aria-labelledby="squad-title" className="panel-wrap pb-[clamp(24px,3vw,48px)]">
+      <div className="panel bg-navy px-[var(--margin)] py-[clamp(64px,8vw,130px)] text-white">
+        <div className="mx-auto grid max-w-[1700px] gap-y-12 lg:grid-cols-12 lg:gap-x-[var(--gap)]">
+          <div className="lg:col-span-5">
+            <Heading id="squad-title" k="teamPage.ctaTitle" fb={c.ctaTitle} className="t-display max-w-[11ch] text-cyan" />
+            <T k="teamPage.ctaLead" fb={c.ctaLead} as="p" className="t-lead mt-7 max-w-[34ch] text-white/85" />
+            <p className="mt-10 text-[0.95rem] font-bold text-white">{lang === 'fr' ? 'De quoi avez-vous besoin ?' : 'What do you need?'}</p>
+            <div className="mt-4 flex flex-wrap gap-2">
+              {SQUAD.map((s) => {
+                const on = picked.includes(s.id);
+                return (
+                  <button
+                    key={s.id}
+                    type="button"
+                    aria-pressed={on}
+                    onClick={() => toggle(s.id)}
+                    className={`rounded-full px-4 py-2.5 text-[0.95rem] font-bold transition-[background-color,color,transform] duration-300 active:scale-95 ${on ? 'bg-cyan text-[#0b1824]' : 'bg-white/10 text-white hover:bg-white/20'}`}
+                  >
+                    {on ? '✓ ' : '+ '}{s[lang] || s.en}
+                  </button>
+                );
+              })}
+            </div>
           </div>
-        </Reveal>
+
+          <div className="flex flex-col justify-between gap-10 lg:col-span-6 lg:col-start-7">
+            <ul aria-live="polite" className="grid grid-cols-3 gap-3 sm:grid-cols-5 lg:grid-cols-4 xl:grid-cols-5">
+              {members.map((m) => {
+                const on = squad.includes(m);
+                const src = value(`${lang}.teamPage.members.${m.id}.image`, m.fb.image);
+                return (
+                  <li key={m.id} className={`flex flex-col items-center gap-2 text-center transition-[opacity,transform,filter] duration-500 ease-[var(--ease-spring)] ${on ? 'opacity-100' : 'scale-90 opacity-35 grayscale'}`}>
+                    <span className={`block w-full overflow-hidden rounded-full ring-4 transition-colors duration-500 ${on ? 'ring-cyan' : 'ring-transparent'}`}>
+                      <Portrait ck={`${lang}.teamPage.members.${m.id}.image`} src={src} alt="" focus={m.frame.focus} zoom={m.frame.face || 1.6} center soon="" className="aspect-square" />
+                    </span>
+                    <span className="text-[0.82rem] font-bold leading-tight">{SHORT_NAMES[m.id]}</span>
+                    <span className="sr-only">{on ? (lang === 'fr' ? 'dans l’équipe' : 'in the squad') : ''}</span>
+                  </li>
+                );
+              })}
+            </ul>
+            <div className="flex flex-wrap items-center gap-x-6 gap-y-4">
+              <Button to={`/start-project?service=${services[0] || 'web'}`} variant="light" size="lg">
+                {lang === 'fr' ? `Démarrer avec ces ${squad.length}` : `Start with these ${squad.length}`}
+              </Button>
+              <Link to="/careers/community-manager" className="text-[1rem] font-semibold text-white underline decoration-cyan decoration-2 underline-offset-[6px] hover:text-cyan">
+                <T k="teamPage.ctaJoin" fb={c.ctaJoin} />
+              </Link>
+            </div>
+          </div>
+        </div>
       </div>
     </section>
   );
@@ -316,7 +417,7 @@ export default function TeamPage() {
       <Intro members={order} c={c} onOpen={open} />
       <Founders members={founders} c={c} onOpen={open} />
       <Clan members={clan} c={c} onOpen={open} />
-      <Closing c={c} />
+      <Closing c={c} members={order} />
 
       {current && (
         <PersonDrawer

@@ -10,6 +10,7 @@ import { IMAGES } from './data';
 import copy from './copy';
 import { HultStory, GehmitStory, DivLabsStory } from './Stories';
 import JoinChapter from './JoinChapter';
+import { PartnerLedger, CloudChapter } from './Ledger';
 
 /** One partner on the wall: its logo on a white disc (the mark's head), large, on a tone step. */
 function WallTile({ id, name, role, cursor, onGo, children }) {
@@ -43,18 +44,8 @@ function WallTile({ id, name, role, cursor, onGo, children }) {
 }
 
 function Intro({ c }) {
-  const root = useRef(null);
-  const { isEditing, tr, lang } = useT();
-  const scrollTo = useScrollTo();
+  const { tr, lang } = useT();
 
-  useGSAP(() => {
-    if (isEditing || reducedMotion()) return;
-    const tiles = root.current.querySelectorAll('[data-wall] > li');
-    gsap.from(tiles, { y: 48, autoAlpha: 0, duration: 1.1, stagger: 0.09, delay: 0.55, ease: EASE.out });
-    gsap.from(root.current.querySelectorAll('[data-disc]'), {
-      scale: 0.55, autoAlpha: 0, duration: 1.3, stagger: 0.09, delay: 0.75, ease: EASE.spring,
-    });
-  }, { scope: root, dependencies: [isEditing] });
 
   return (
     <>
@@ -68,25 +59,6 @@ function Intro({ c }) {
       stage={<PostcardFan lang={lang} />}
       editable={<T k="partnersPage.title" as="h1" className="t-display" />}
     />
-    <header ref={root} className="shell">
-      <div className="mt-[clamp(48px,6vw,104px)]">
-        <T k="partnersPage.wallLabel" fb={c.wallLabel} as="p" className="t-small mb-5 text-ink-3" />
-        <ul data-wall className="grid gap-[var(--gap)] sm:grid-cols-3">
-          <WallTile id="hult" name={<T k="partnersPage.hultName" fb={c.hultName} />} role={<T k="partnersPage.hultRole" fb={c.hultRole} />} cursor={c.readCursor} onGo={scrollTo}>
-            <span className="flex flex-col items-center px-4 text-center">
-              <span className="text-[clamp(1.6rem,2.8vw,2.75rem)] font-semibold leading-none tracking-[-0.04em]">Hult Prize</span>
-              <span className="mt-2 text-[clamp(1rem,1.3vw,1.25rem)] font-medium text-[#474d51]">UY1</span>
-            </span>
-          </WallTile>
-          <WallTile id="gehmit" name="Gehmit" role={<T k="partnersPage.gehmitRole" fb={c.gehmitRole} />} cursor={c.readCursor} onGo={scrollTo}>
-            <Img k="partnersPage.images.gehmitLogo" src={IMAGES.gehmitLogo} alt={c.gehmitLogoAlt} className="h-full w-full object-contain mix-blend-multiply" />
-          </WallTile>
-          <WallTile id="divlabs" name="DivLabs" role={<T k="partnersPage.divlabsRole" fb={c.divlabsRole} />} cursor={c.readCursor} onGo={scrollTo}>
-            <Img k="partnersPage.images.divlabsLogo" src={IMAGES.divlabsLogo} alt={c.divlabsLogoAlt} className="h-[82%] w-[82%] object-contain mix-blend-multiply" />
-          </WallTile>
-        </ul>
-      </div>
-    </header>
     </>
   );
 }
@@ -97,6 +69,8 @@ export default function PartnersPage() {
   return (
     <Page title={c.metaTitle} description={c.metaDescription}>
       <Intro c={c} />
+      <PartnerLedger />
+      <CloudChapter />
       <HultStory c={c} />
       <GehmitStory c={c} />
       <DivLabsStory c={c} />

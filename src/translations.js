@@ -331,6 +331,46 @@ export const translations = {
                     description: 'We appeared in the Wednesday, February 25 edition of the Journal l\'Etudiant newspaper. The article highlights our leadership in cybersecurity as a "Guarantor of Digital Security" and our contribution to securing Cameroon\'s digital ecosystem.',
                     image: '/images/events/journal-etudiant.jpeg',
                     objectPosition: 'center 30%'
+                },
+                {
+                    id: 13,
+                    type: 'Conference',
+                    date: 'September 2026',
+                    title: 'PyCon Cameroon 2026',
+                    description: "We attended PyCon Cameroon, the gathering of the country's Python community: talks, workshops and good conversations with developers who build with Python every day.",
+                    image: '/images/events/2026/pycon-cameroon.svg'
+                },
+                {
+                    id: 14,
+                    type: 'Conference',
+                    date: 'October 2026',
+                    title: 'Cloud to Cloud Security, with AWS UY1 and ENSPY',
+                    description: 'We organised Cloud to Cloud Security together with the AWS community of the University of Yaoundé 1 and ENSPY, sponsored by GEHMIT. An in-person event at the Polytechnique in Yaoundé about building on the cloud and keeping it secure.',
+                    image: '/images/events/2026/cloud-to-cloud-security.svg'
+                },
+                {
+                    id: 15,
+                    type: 'Meetup',
+                    date: 'October 2026',
+                    title: 'Open Source Meetup: what is Hacktoberfest?',
+                    description: 'We hosted a meetup on open source: why it matters, how to make a first contribution, and what Hacktoberfest is and how to take part.',
+                    image: '/images/events/2026/open-source-meetup.svg'
+                },
+                {
+                    id: 16,
+                    type: 'Community',
+                    date: 'October 2026',
+                    title: 'We took part in Hacktoberfest',
+                    description: 'In October our members joined Hacktoberfest, the month-long celebration of open source, and contributed to open-source projects.',
+                    image: '/images/events/2026/hacktoberfest.svg'
+                },
+                {
+                    id: 17,
+                    type: 'Meetup',
+                    date: '2026',
+                    title: 'Beginner to Cybersecurity, with Mr. Paul Arsène Biboum Billick',
+                    description: 'We organised a meetup for people starting out in cybersecurity, led by Mr. Paul Arsène Biboum Billick, System Network and Security Administrator and cybersecurity instructor.',
+                    image: '/images/events/2026/beginner-cybersecurity.svg'
                 }
             ]
         },
@@ -428,6 +468,20 @@ export const translations = {
                     description: "XyberClan proudly organised our very first webinar exploring the theme 'How I Started in Tech and Entrepreneurship'. Featuring Vanessa Manessong, Jerry Davis, Cabrel Donfang, and Brandon Kamga, the session was an incredible success and a milestone moment for our community.",
                     image: '/images/events/webinair.jpeg',
                     objectPosition: 'center 30%'
+                },
+                {
+                    date: 'September 2026',
+                    tag: 'Community',
+                    title: 'PyCon Cameroon',
+                    description: 'We joined the Python community of Cameroon at PyCon Cameroon, learning and sharing with developers from across the country.',
+                    image: '/images/events/2026/pycon-cameroon.svg'
+                },
+                {
+                    date: 'October 2026',
+                    tag: 'Cloud',
+                    title: 'Cloud to Cloud Security',
+                    description: 'Our biggest event yet: Cloud to Cloud Security, organised with the AWS community of the University of Yaoundé 1 and ENSPY, sponsored by GEHMIT, in person at the Polytechnique in Yaoundé. The same month we explained Hacktoberfest at an open source meetup and took part in it.',
+                    image: '/images/events/2026/cloud-to-cloud-security.svg'
                 }
             ]
         },
@@ -1339,6 +1393,46 @@ export const translations = {
                     description: 'Nous sommes parus dans l\'édition du mercredi 25 février du journal "Journal l\'Etudiant". L\'article souligne notre rôle de "Garant de la sécurité numérique" et notre engagement pour la cybersécurité au Cameroun.',
                     image: '/images/events/journal-etudiant.jpeg',
                     objectPosition: 'center 30%'
+                },
+                {
+                    id: 13,
+                    type: 'Conférence',
+                    date: 'Septembre 2026',
+                    title: 'PyCon Cameroun 2026',
+                    description: 'Nous avons participé à PyCon Cameroun, le rendez-vous de la communauté Python du pays : conférences, ateliers et de belles discussions avec des développeurs qui codent en Python au quotidien.',
+                    image: '/images/events/2026/pycon-cameroon.svg'
+                },
+                {
+                    id: 14,
+                    type: 'Conférence',
+                    date: 'Octobre 2026',
+                    title: 'Cloud to Cloud Security, avec AWS UY1 et l’ENSPY',
+                    description: 'Nous avons organisé Cloud to Cloud Security avec la communauté AWS de l’Université de Yaoundé 1 et l’ENSPY, avec GEHMIT comme sponsor. Un événement en présentiel à Polytechnique Yaoundé sur le cloud et sa sécurité.',
+                    image: '/images/events/2026/cloud-to-cloud-security.svg'
+                },
+                {
+                    id: 15,
+                    type: 'Meetup',
+                    date: 'Octobre 2026',
+                    title: 'Meetup open source : c’est quoi Hacktoberfest ?',
+                    description: 'Nous avons organisé un meetup sur l’open source : pourquoi il compte, comment faire sa première contribution, et ce qu’est Hacktoberfest et comment y participer.',
+                    image: '/images/events/2026/open-source-meetup.svg'
+                },
+                {
+                    id: 16,
+                    type: 'Communauté',
+                    date: 'Octobre 2026',
+                    title: 'Nous avons participé à Hacktoberfest',
+                    description: 'En octobre, nos membres ont rejoint Hacktoberfest, le mois de l’open source, et ont contribué à des projets open source.',
+                    image: '/images/events/2026/hacktoberfest.svg'
+                },
+                {
+                    id: 17,
+                    type: 'Meetup',
+                    date: '2026',
+                    title: 'Débuter en cybersécurité, avec M. Paul Arsène Biboum Billick',
+                    description: 'Nous avons organisé un meetup pour celles et ceux qui débutent en cybersécurité, animé par M. Paul Arsène Biboum Billick, administrateur systèmes, réseaux et sécurité, et formateur en cybersécurité.',
+                    image: '/images/events/2026/beginner-cybersecurity.svg'
                 }
             ]
         },
@@ -1443,6 +1537,20 @@ export const translations = {
                     description: "XyberClan a fièrement organisé son tout premier webinaire sur le thème 'Comment j'ai commencé dans la Tech et l'Entrepreneuriat'. Avec Vanessa Manessong, Jerry Davis, Cabrel Donfang et Brandon Kamga, la session a été un succès retentissant et un moment marquant pour notre communauté.",
                     image: '/images/events/webinair.jpeg',
                     objectPosition: 'center 30%'
+                },
+                {
+                    date: 'Septembre 2026',
+                    tag: 'Communauté',
+                    title: 'PyCon Cameroun',
+                    description: 'Nous avons rejoint la communauté Python du Cameroun à PyCon Cameroun, pour apprendre et partager avec des développeurs de tout le pays.',
+                    image: '/images/events/2026/pycon-cameroon.svg'
+                },
+                {
+                    date: 'Octobre 2026',
+                    tag: 'Cloud',
+                    title: 'Cloud to Cloud Security',
+                    description: 'Notre plus grand événement à ce jour : Cloud to Cloud Security, organisé avec la communauté AWS de l’Université de Yaoundé 1 et l’ENSPY, avec GEHMIT comme sponsor, en présentiel à Polytechnique Yaoundé. Le même mois, nous avons présenté Hacktoberfest lors d’un meetup open source, puis nous y avons participé.',
+                    image: '/images/events/2026/cloud-to-cloud-security.svg'
                 }
             ]
         },

@@ -141,12 +141,14 @@ export default function Timeline({ events }) {
     if (isEditing || reducedMotion()) return;
     root.current.querySelectorAll('[data-milestone]').forEach((it) => {
       const media = it.querySelector('[data-media]');
-      const img = media?.querySelector('img');
+      const img = null;
       const tl = gsap.timeline({ scrollTrigger: { trigger: it, start: 'top 78%', once: true } });
       const words = it.querySelectorAll('[data-year] .xc-word');
       if (words.length) tl.from(words, { yPercent: 115, rotate: 4, duration: 1.15, stagger: 0.06 }, 0);
       tl.from(it.querySelectorAll('[data-part]'), { y: 26, autoAlpha: 0, duration: 1, stagger: 0.075 }, 0.12);
       if (media) tl.from(media, { y: 56, scale: 0.94, autoAlpha: 0, duration: 1.25 }, 0.05);
+      const stamp = it.querySelector('[data-stamp]');
+      if (stamp) tl.from(stamp, { scale: 2.4, autoAlpha: 0, duration: 0.45, ease: 'back.out(2.4)' }, 0.7);
       if (img) {
         gsap.fromTo(img, { yPercent: -5, scale: 1.14 }, {
           yPercent: 5,
@@ -209,7 +211,7 @@ export default function Timeline({ events }) {
                 {showYear && (
                   <h2
                     data-year
-                    className={`t-display tabular mb-[clamp(28px,3.4vw,56px)] ${flip ? '' : 'lg:ml-[calc((100%+var(--gap))*7/12)]'}`}
+                    className={`t-display tabular mb-[clamp(28px,3.4vw,56px)] text-head ${flip ? '' : 'lg:ml-[calc((100%+var(--gap))*7/12)]'}`}
                   >
                     {isEditing ? year : <Words text={year} />}
                   </h2>
@@ -222,29 +224,35 @@ export default function Timeline({ events }) {
                   />
                   <div
                     data-media
-                    className={`relative aspect-[4/3] overflow-hidden rounded-media bg-paper-2 lg:col-span-5 lg:row-start-1 ${flip ? 'lg:col-start-8' : 'lg:col-start-1'}`}
+                    className={`relative lg:col-span-5 lg:row-start-1 ${flip ? 'lg:col-start-8' : 'lg:col-start-1'}`}
                   >
-                    <Img
-                      ck={`${lang}.journeyPage.event${idx}.image`}
-                      src={ev.image}
-                      alt={title}
-                      objectPosition={ev.objectPosition || DEFAULT_OBJECT_POSITION}
-                      className="absolute inset-0 h-full w-full object-cover"
-                    />
+                    <div className={`relative rounded-[10px] bg-white p-3 pb-12 shadow-[0_30px_60px_-36px_rgba(18,48,79,0.55)] transition-transform duration-700 ease-[var(--ease-spring)] group-hover/ms:rotate-0 ${flip ? 'rotate-[2deg]' : 'rotate-[-2deg]'}`}>
+                      <div className="relative aspect-[4/3] overflow-hidden rounded-[4px] bg-paper-2">
+                        <Img
+                          ck={`${lang}.journeyPage.event${idx}.image`}
+                          src={ev.image}
+                          alt={title}
+                          objectPosition={ev.objectPosition || DEFAULT_OBJECT_POSITION}
+                          className="absolute inset-0 h-full w-full object-cover"
+                        />
+                      </div>
+                      <p className="absolute bottom-3 left-4 text-[0.9rem] font-extrabold tracking-[-0.02em] text-[#12304f]">{dateOf(idx)}</p>
+                    </div>
                     {(tag || isEditing) && (
-                      <span className="t-small absolute left-4 top-4 rounded-full bg-paper px-3.5 py-1.5 font-medium text-ink md:left-5 md:top-5">
+                      <span data-stamp className={`absolute top-6 rounded-[10px] border-[3px] border-head bg-paper/85 px-3 py-1 text-[0.85rem] font-extrabold uppercase tracking-[0.06em] text-head ${flip ? 'left-6 rotate-[-12deg]' : 'right-6 rotate-[10deg]'}`}>
                         <T k={`journeyPage.event${idx}.tag`} fb={ev.tag || ''} />
                       </span>
                     )}
                   </div>
                   <div className={`flex flex-col gap-3 lg:col-span-5 lg:row-start-1 lg:max-w-[560px] ${flip ? 'lg:col-start-1' : 'lg:col-start-8'}`}>
-                    <p data-part className="t-small text-ink-3">
-                      <T k="journeyPage.milestoneLabel" fb={c.milestone} /> {idx + 1} <T k="journeyPage.milestoneOf" fb={c.of} /> {n}
+                    <p data-part className="inline-flex w-fit items-center gap-2 rounded-full bg-paper-2 px-3.5 py-1.5 text-[0.85rem] font-bold text-ink">
+                      <span aria-hidden="true" className="h-2 w-2 rounded-full bg-cyan" />
+                      {lang === 'fr' ? 'Escale' : 'Stop'} {idx + 1} / {n}
                     </p>
-                    <p data-part className="t-title text-accent">
+                    <p data-part className="text-[1rem] font-bold text-head">
                       <T k={`journeyPage.event${idx}.date`} fb={ev.date} />
                     </p>
-                    <h3 data-part className="t-title">
+                    <h3 data-part className="text-[clamp(1.5rem,2.2vw,2.2rem)] font-extrabold leading-[1.05] tracking-[-0.04em] text-ink">
                       <T k={`journeyPage.event${idx}.title`} fb={ev.title} />
                     </h3>
                     <T
@@ -253,7 +261,7 @@ export default function Timeline({ events }) {
                       multiline
                       k={`journeyPage.event${idx}.description`}
                       fb={ev.description}
-                      className="t-body mt-1 whitespace-pre-line text-ink-2"
+                      className="t-body mt-1 whitespace-pre-line text-ink"
                     />
                   </div>
                 </div>
@@ -267,13 +275,13 @@ export default function Timeline({ events }) {
       {!isEditing && n > 0 && (
         <div
           aria-hidden="true"
-          className={`t-small pointer-events-none fixed left-5 top-[calc(var(--nav-h)+12px)] z-[700] flex items-center gap-2.5 rounded-full bg-ink py-2 pl-2.5 pr-4 text-paper shadow-[0_12px_32px_-12px_rgba(0,0,0,0.45)] transition-all duration-500 ease-[var(--ease-out)] md:bottom-7 md:left-7 md:top-auto ${here.on ? 'translate-y-0 opacity-100' : 'translate-y-4 opacity-0'}`}
+          className={`t-small pointer-events-none fixed left-5 top-[calc(var(--nav-h)+12px)] z-[700] flex items-center gap-2.5 rounded-full bg-navy py-2 pl-2.5 pr-4 text-white shadow-[0_12px_32px_-12px_rgba(0,0,0,0.45)] transition-all duration-500 ease-[var(--ease-out)] md:bottom-7 md:left-7 md:top-auto ${here.on ? 'translate-y-0 opacity-100' : 'translate-y-4 opacity-0'}`}
         >
           <span className="h-3 w-3 rounded-full bg-blue ring-2 ring-paper" />
           <span className="tabular">
             {active + 1} / {n}
           </span>
-          <span className="text-paper/70">{dateOf(active)}</span>
+          <span className="text-white/70">{dateOf(active)}</span>
         </div>
       )}
     </>

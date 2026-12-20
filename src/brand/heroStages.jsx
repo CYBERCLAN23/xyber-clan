@@ -187,7 +187,7 @@ export function PostcardFan({ lang }) {
         <a
           key={p.name}
           data-card
-          href={p.url}
+          href={p.url || '#cloud'}
           target="_blank"
           rel="noopener noreferrer"
           className="group absolute block w-[68%] hover:z-10"
@@ -203,7 +203,7 @@ export function PostcardFan({ lang }) {
                 {dear}
                 <span className="mt-1 block text-head">{p.name}</span>
               </span>
-              <Stamp logo={p.logo} />
+              <Stamp logo={p.logo} mark={p.mark} tone={p.tone} />
             </span>
             <span className="text-[0.85rem] font-bold text-ink-2">{sign}</span>
           </span>

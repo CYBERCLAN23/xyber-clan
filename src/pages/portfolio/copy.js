@@ -10,6 +10,7 @@ const copy = {
     close: 'Close',
     next: 'Next project',
     live: 'Live',
+    chatAsk: 'What can you do?',
     projects: (n) => `${n} ${n === 1 ? 'project' : 'projects'}`,
     values: {},
   },
@@ -22,6 +23,7 @@ const copy = {
     close: 'Fermer',
     next: 'Projet suivant',
     live: 'En ligne',
+    chatAsk: 'Que sais-tu faire ?',
     projects: (n) => `${n} ${n === 1 ? 'projet' : 'projets'}`,
     values: {
       'AI Chatbot': 'Chatbot IA',

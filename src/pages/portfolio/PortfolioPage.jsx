@@ -37,17 +37,75 @@ function Filters({ active, onPick, c }) {
               aria-pressed={on}
               onClick={() => onPick(cat)}
               className={`relative isolate inline-flex h-11 items-center gap-2 rounded-full px-5 text-[0.95rem] font-medium transition-colors duration-500 ease-[var(--ease-out)] active:scale-[0.97] ${
-                on ? 'text-paper' : 'bg-paper-2 text-ink hover:bg-paper-3'
+                on ? 'text-white dark:text-[#0b1824]' : 'bg-paper-2 text-ink hover:bg-paper-3'
               }`}
             >
-              {on && <span data-flip-id="pill" aria-hidden="true" className="absolute inset-0 -z-10 rounded-full bg-ink" />}
+              {on && <span data-flip-id="pill" aria-hidden="true" className="absolute inset-0 -z-10 rounded-full bg-head" />}
               {label}
-              <span className={`tabular text-[0.8rem] ${on ? 'text-paper/60' : 'text-ink-3'}`}>{count(cat)}</span>
+              <span className={`tabular text-[0.8rem] ${on ? 'opacity-70' : 'text-ink-3'}`}>{count(cat)}</span>
             </button>
           );
         })}
       </div>
     </div>
+  );
+}
+
+const KIND = { 'AI Chatbot': 'chat', Cybersecurity: 'phone' };
+const hostOf = (p) => {
+  try { if (p.url && p.url !== '#') return new URL(p.url).host.replace(/^www\./, ''); } catch { /* fall through */ }
+  return `${p.client.toLowerCase().replace(/[^a-z0-9]+/g, '')}.xyberclan.dev`;
+};
+
+/** The project on the device it lives on: a browser window, a phone, or a chat window. */
+function Device({ project, c }) {
+  const kind = KIND[project.category] || 'browser';
+  const live = project.status === 'Live' && (
+    <span className="inline-flex items-center gap-1.5 rounded-full bg-[#2bd47d]/15 px-2.5 py-1 text-[0.75rem] font-bold text-[#16a35b]">
+      <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-[#2bd47d]" />{c.live}
+    </span>
+  );
+  if (kind === 'phone') {
+    return (
+      <span className="grid h-full w-full place-items-center bg-paper-3 py-[6%]">
+        <span className="relative block h-full max-h-[560px] w-auto rounded-[38px] bg-[#0b1824] p-[10px] shadow-[0_30px_60px_-30px_rgba(18,48,79,0.6)]" style={{ aspectRatio: '9 / 18' }}>
+          <span className="relative block h-full w-full overflow-hidden rounded-[30px]"><ProjectMedia project={project} /></span>
+          <span aria-hidden="true" className="absolute left-1/2 top-[18px] h-5 w-20 -translate-x-1/2 rounded-full bg-[#0b1824]" />
+        </span>
+      </span>
+    );
+  }
+  if (kind === 'chat') {
+    return (
+      <span className="flex h-full w-full flex-col bg-paper-3 p-[5%]">
+        <span className="flex flex-1 flex-col overflow-hidden rounded-[24px] bg-paper-2 shadow-[0_30px_60px_-34px_rgba(18,48,79,0.55)]">
+          <span className="flex items-center justify-between gap-3 px-5 py-4">
+            <span className="flex items-center gap-3">
+              <span className="relative block h-9 w-9 overflow-hidden rounded-full"><ProjectMedia project={project} size="thumb" /></span>
+              <span className="text-[0.95rem] font-extrabold text-ink">{project.client}</span>
+            </span>
+            {live}
+          </span>
+          <span className="flex flex-1 flex-col justify-end gap-3 bg-paper px-5 py-5">
+            <span className="max-w-[75%] self-end rounded-[18px] rounded-br-[6px] bg-head px-4 py-2.5 text-[0.92rem] font-semibold text-white">{c.chatAsk}</span>
+            <span className="max-w-[80%] rounded-[18px] rounded-bl-[6px] bg-paper-2 px-4 py-2.5 text-[0.92rem] text-ink">{project.description}</span>
+          </span>
+        </span>
+      </span>
+    );
+  }
+  return (
+    <span className="flex h-full w-full flex-col overflow-hidden bg-paper-2">
+      <span className="flex items-center gap-3 px-4 py-3">
+        <span aria-hidden="true" className="flex gap-1.5">{['#ff6b5e', '#ffbd2e', '#28c840'].map((x) => <span key={x} className="h-2.5 w-2.5 rounded-full" style={{ background: x }} />)}</span>
+        <span className="flex min-w-0 flex-1 items-center gap-2 rounded-full bg-paper px-3.5 py-1.5 text-[0.82rem] font-semibold text-ink-2">
+          <svg viewBox="0 0 16 16" className="h-3 w-3 shrink-0 text-head" aria-hidden="true"><path d="M4.5 7V5a3.5 3.5 0 0 1 7 0v2M3.5 7h9v6.5h-9z" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" /></svg>
+          <span className="truncate">{hostOf(project)}</span>
+        </span>
+        {live}
+      </span>
+      <span className="relative block flex-1"><ProjectMedia project={project} /></span>
+    </span>
   );
 }
 
@@ -61,23 +119,14 @@ function ProjectCard({ project, span, hidden, onOpen, c }) {
         data-cursor={c.view}
         className="group block w-full text-left"
       >
-        <span data-plate className="relative block aspect-[4/3] overflow-hidden rounded-media sm:aspect-auto sm:h-[clamp(340px,36vw,640px)]">
-          <ProjectMedia project={project} />
-          {project.status === 'Live' && (
-            <span className="absolute left-4 top-4 inline-flex h-9 items-center gap-2 rounded-full bg-paper px-3.5 text-[0.85rem] font-medium text-ink">
-              <span aria-hidden="true" className="relative flex h-2 w-2">
-                <span className="absolute inset-0 animate-ping rounded-full bg-cyan opacity-70" />
-                <span className="relative h-2 w-2 rounded-full bg-cyan" />
-              </span>
-              {c.live}
-            </span>
-          )}
+        <span data-plate className="relative block aspect-[4/3] overflow-hidden rounded-[26px] shadow-[0_30px_60px_-40px_rgba(18,48,79,0.5)] transition-transform duration-500 ease-[var(--ease-spring)] group-hover:-translate-y-1.5 sm:aspect-auto sm:h-[clamp(340px,36vw,620px)]">
+          <Device project={project} c={c} />
         </span>
         <span className="mt-5 flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
-          <span className="t-title transition-colors duration-300 group-hover:text-accent">{project.client}</span>
-          <span className="t-small text-ink-3">{say(c, project.category)} · {say(c, project.geography)}</span>
+          <span className="text-[clamp(1.4rem,2vw,1.9rem)] font-extrabold tracking-[-0.04em] text-head">{project.client}</span>
+          <span className="t-small font-semibold text-ink-2">{say(c, project.category)} · {say(c, project.geography)}</span>
         </span>
-        <span className="t-small mt-2 line-clamp-2 block max-w-[62ch] text-ink-2">{project.description}</span>
+        <span className="t-small mt-2 line-clamp-2 block max-w-[62ch] text-ink">{project.description}</span>
       </button>
     </li>
   );
@@ -124,8 +173,8 @@ function Work({ c }) {
     root.current.querySelectorAll('[data-card]').forEach((card) => {
       const plate = card.querySelector('[data-plate]');
       const zoom = card.querySelector('[data-zoom]');
-      gsap.fromTo(plate, { scale: 0.86, borderRadius: '72px' }, {
-        scale: 1, borderRadius: '32px', ease: 'none',
+      gsap.fromTo(plate, { scale: 0.88 }, {
+        scale: 1, ease: 'none',
         scrollTrigger: { trigger: card, start: 'top 100%', end: 'top 45%', scrub: 0.7 },
       });
       gsap.fromTo(zoom, { scale: 1.28 }, {
@@ -204,32 +253,44 @@ function Work({ c }) {
  */
 function CtaTile({ span }) {
   const root = useRef(null);
-  const { isEditing } = useT();
+  const { isEditing, lang } = useT();
+  const [typed, setTyped] = useState('');
+  const full = lang === 'fr' ? 'votre-entreprise.cm' : 'your-business.cm';
   useGSAP(() => {
-    if (isEditing || reducedMotion()) return;
+    if (isEditing || reducedMotion()) { setTyped(full); return; }
     const fig = root.current.querySelector('[data-figure]');
     gsap.timeline({ scrollTrigger: { trigger: root.current, start: 'top 90%', end: 'top 30%', scrub: 0.8 } })
       .fromTo(fig.querySelector('[data-body]'), { yPercent: 60, scaleY: 0.35, transformOrigin: '50% 100%' }, { yPercent: 0, scaleY: 1, ease: EASE.out }, 0)
       .fromTo(fig.querySelector('[data-head]'), { y: -420, autoAlpha: 0 }, { y: 0, autoAlpha: 1, ease: 'bounce.out' }, 0.3);
-  }, { scope: root, dependencies: [isEditing] });
+    const o = { n: 0 };
+    gsap.to(o, { n: full.length, duration: 1.4, ease: 'none', onUpdate: () => setTyped(full.slice(0, Math.round(o.n))), scrollTrigger: { trigger: root.current, start: 'top 75%', once: true } });
+  }, { scope: root, dependencies: [isEditing, lang] });
 
   return (
     <li ref={root} data-flip-id="cta" data-card className={`col-span-12 ${span}`}>
-      <div data-plate className="@container relative flex min-h-[460px] flex-col overflow-hidden rounded-media bg-blue-deep p-[clamp(24px,3vw,48px)] text-white sm:h-[clamp(340px,36vw,640px)]">
-        <div className="relative z-[1] flex max-w-[30ch] flex-col">
-          <T k="portfolioPage.ctaBadge" as="p" className="t-small mb-4 font-medium text-white/80" />
-          <Reveal>
-            <T id="portfolio-cta" k="portfolioPage.ctaHeading" as="h2" className="text-[clamp(1.9rem,6.2cqw,3.6rem)] font-semibold leading-[0.98] tracking-[-0.04em]" />
-          </Reveal>
+      <div data-plate className="@container relative flex min-h-[460px] flex-col overflow-hidden rounded-[26px] bg-navy text-white sm:h-[clamp(340px,36vw,620px)]">
+        <div className="flex items-center gap-3 px-4 py-3">
+          <span aria-hidden="true" className="flex gap-1.5">{['#ff6b5e', '#ffbd2e', '#28c840'].map((x) => <span key={x} className="h-2.5 w-2.5 rounded-full" style={{ background: x }} />)}</span>
+          <span className="flex min-w-0 flex-1 items-center gap-2 rounded-full bg-white/10 px-3.5 py-1.5 text-[0.85rem] font-semibold text-white">
+            <span className="truncate">{typed}</span><span aria-hidden="true" className="-ml-1.5 h-4 w-[2px] bg-cyan" />
+          </span>
         </div>
-        <div className="relative z-[1] mt-auto pt-8">
-          <Button to="/start-project" variant="light" size="lg" arrow={false}><T k="portfolioPage.ctaLink" /></Button>
-        </div>
-        <div data-zoom className="pointer-events-none absolute bottom-[-6%] right-[-4%] w-[min(46%,300px)]">
-          <svg data-figure viewBox="1585 565 390 400" className="w-full overflow-visible" aria-hidden="true">
-            <path data-body d={G.body} fill="var(--brand-cyan)" />
-            <g data-head><ellipse {...G.head} fill="#ffffff" stroke="var(--blue-deep)" strokeWidth="22" /></g>
-          </svg>
+        <div className="relative flex flex-1 flex-col p-[clamp(24px,3vw,44px)]">
+          <div className="relative z-[1] flex max-w-[30ch] flex-col">
+            <T k="portfolioPage.ctaBadge" as="p" className="t-small mb-4 font-semibold text-cyan" />
+            <Reveal>
+              <T id="portfolio-cta" k="portfolioPage.ctaHeading" as="h2" className="text-[clamp(1.9rem,6.2cqw,3.6rem)] font-extrabold leading-[0.98] tracking-[-0.045em] text-cyan" />
+            </Reveal>
+          </div>
+          <div className="relative z-[1] mt-auto pt-8">
+            <Button to="/start-project" variant="light" size="lg" arrow={false}><T k="portfolioPage.ctaLink" /></Button>
+          </div>
+          <div data-zoom className="pointer-events-none absolute bottom-[-6%] right-[-4%] w-[min(46%,300px)]">
+            <svg data-figure viewBox="1585 565 390 400" className="w-full overflow-visible" aria-hidden="true">
+              <path data-body d={G.body} fill="var(--brand-cyan)" />
+              <g data-head><ellipse {...G.head} fill="var(--brand-blue)" stroke="var(--navy)" strokeWidth="22" /></g>
+            </svg>
+          </div>
         </div>
       </div>
     </li>
