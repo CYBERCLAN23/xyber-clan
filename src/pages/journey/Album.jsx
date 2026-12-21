@@ -263,12 +263,12 @@ export default function Album({ events }) {
     );
   }
 
-  const pageW = wide ? 'w-[min(calc(var(--ph)*0.74),44vw)]' : 'w-[min(88vw,430px)]';
-  const pageH = wide ? 'h-[var(--ph)]' : 'h-[min(70svh,660px)]';
+  const pageW = wide ? 'w-[min(calc(var(--ph)*0.74),47vw)]' : 'w-[min(92vw,470px)]';
+  const pageH = wide ? 'h-[var(--ph)]' : 'h-[min(76svh,720px)]';
 
   return (
     <section ref={root} aria-label={c.albumTitle} className="relative h-[100svh] overflow-hidden">
-      <div ref={stage} className="flex h-full flex-col items-center justify-center gap-[clamp(18px,3svh,32px)] pt-[calc(var(--nav-h)*0.6)] [--ph:min(72svh,800px)]">
+      <div ref={stage} className="flex h-full flex-col items-center justify-center gap-[clamp(18px,3svh,32px)] pt-[calc(var(--nav-h)*0.6)] [--ph:min(80svh,940px)]">
         <div className="[perspective:2400px]">
           <div data-book className="relative flex">
             {/* the boards behind the pages */}

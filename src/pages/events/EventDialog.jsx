@@ -3,68 +3,166 @@ import { createPortal } from 'react-dom';
 import Button from '../../components/ui/Button';
 import { useLenis } from '../../lib/SmoothScroll';
 import { gsap, EASE, reducedMotion } from '../../lib/motion';
+import { useT } from '../../lib/content';
 
 const FOCUSABLE = 'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
 function Chevron({ dir }) {
   return (
     <svg viewBox="0 0 16 16" className="h-4 w-4" aria-hidden="true">
-      <path d={dir === 'left' ? 'M10 3.5 5.5 8l4.5 4.5' : 'M6 3.5 10.5 8 6 12.5'} fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+      <path d={dir === 'left' ? 'M10 3.5 5.5 8l4.5 4.5' : 'M6 3.5 10.5 8 6 12.5'} fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
     </svg>
   );
 }
 
-/** Photos of one event, cross-fading; arrows, keys and swipe move between them. */
-function Gallery({ images, title, objectPosition, c, index, setIndex }) {
+const initials = (name) => name
+  .replace(/^(mr|mrs|ms|dr|m|mme)\.?\s+/i, '')
+  .split(/\s+/)
+  .filter(Boolean)
+  .slice(0, 2)
+  .map((w) => w[0].toUpperCase())
+  .join('');
+
+/**
+ * The photos on a dark stage, the whole picture always visible (event posts carry their
+ * branding at the edges), with a filmstrip of every photo underneath.
+ */
+function Stage({ images, title, objectPosition, c, index, setIndex }) {
   const start = useRef(null);
+  const strip = useRef(null);
   const n = images.length;
   const go = (d) => setIndex((i) => (i + d + n) % n);
+
+  useEffect(() => {
+    const el = strip.current?.children[index];
+    el?.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'smooth' });
+  }, [index]);
+
   return (
-    <div
-      className="relative h-full w-full overflow-hidden"
-      role="group"
-      aria-roledescription="carousel"
-      aria-label={title}
-      onPointerDown={(e) => { start.current = e.clientX; }}
-      onPointerUp={(e) => {
-        if (start.current == null || n < 2) return;
-        const dx = e.clientX - start.current;
-        start.current = null;
-        if (Math.abs(dx) > 40) go(dx < 0 ? 1 : -1);
-      }}
-    >
-      {images.map((src, i) => (
-        <img
-          key={`${src}-${i}`}
-          src={src}
-          alt={`${title} - ${i + 1}`}
-          aria-hidden={i !== index}
-          decoding="async"
-          draggable="false"
-          style={{ objectPosition }}
-          className={`absolute inset-0 h-full w-full select-none object-contain p-5 transition-[opacity,transform] duration-700 ease-[var(--ease-out)] md:p-10 ${i === index ? 'scale-100 opacity-100' : 'scale-[1.04] opacity-0'}`}
-        />
-      ))}
+    <div className="relative flex h-full flex-col bg-[#0d1b30]">
+      <div
+        className="relative min-h-0 flex-1 overflow-hidden"
+        role="group"
+        aria-roledescription="carousel"
+        aria-label={title}
+        onPointerDown={(e) => { start.current = e.clientX; }}
+        onPointerUp={(e) => {
+          if (start.current == null || n < 2) return;
+          const dx = e.clientX - start.current;
+          start.current = null;
+          if (Math.abs(dx) > 40) go(dx < 0 ? 1 : -1);
+        }}
+      >
+        {images.map((src, i) => (
+          <img
+            key={`${src}-${i}`}
+            src={src}
+            alt={`${title} - ${i + 1}`}
+            aria-hidden={i !== index}
+            decoding="async"
+            draggable="false"
+            style={{ objectPosition }}
+            className={`absolute inset-0 h-full w-full select-none object-contain p-4 transition-[opacity,transform,filter] duration-700 ease-[var(--ease-out)] md:p-8 ${i === index ? 'scale-100 opacity-100 blur-0' : 'pointer-events-none scale-[1.03] opacity-0 blur-[6px]'}`}
+          />
+        ))}
+        {n > 1 && (
+          <>
+            <span className="absolute left-4 top-4 rounded-full bg-white/12 px-3.5 py-1.5 text-[0.85rem] font-bold tabular text-white md:left-6 md:top-6" aria-live="polite">
+              {c.photo} {index + 1} / {n}
+            </span>
+            <button type="button" onClick={() => go(-1)} aria-label={c.prev} className="absolute left-3 top-1/2 grid h-12 w-12 -translate-y-1/2 place-items-center rounded-full bg-white/12 text-white backdrop-blur-sm transition-[background-color,color,transform] duration-300 hover:bg-cyan hover:text-[#0b1824] active:scale-95 md:left-5">
+              <Chevron dir="left" />
+            </button>
+            <button type="button" onClick={() => go(1)} aria-label={c.next} className="absolute right-3 top-1/2 grid h-12 w-12 -translate-y-1/2 place-items-center rounded-full bg-white/12 text-white backdrop-blur-sm transition-[background-color,color,transform] duration-300 hover:bg-cyan hover:text-[#0b1824] active:scale-95 md:right-5">
+              <Chevron dir="right" />
+            </button>
+          </>
+        )}
+      </div>
+
       {n > 1 && (
-        <div className="absolute bottom-4 left-4 flex items-center gap-2 md:bottom-6 md:left-6">
-          <button type="button" onClick={() => go(-1)} aria-label={c.prev} className="grid h-11 w-11 place-items-center rounded-full bg-paper text-ink transition-[background-color,color,transform] duration-300 hover:bg-cyan hover:text-on-cyan active:scale-95">
-            <Chevron dir="left" />
-          </button>
-          <button type="button" onClick={() => go(1)} aria-label={c.next} className="grid h-11 w-11 place-items-center rounded-full bg-paper text-ink transition-[background-color,color,transform] duration-300 hover:bg-cyan hover:text-on-cyan active:scale-95">
-            <Chevron dir="right" />
-          </button>
-          <span className="t-small tabular rounded-full bg-paper px-3.5 py-2 text-ink" aria-live="polite">
-            {c.photo} {index + 1} / {n}
-          </span>
-        </div>
+        <ol ref={strip} className="flex shrink-0 gap-2 overflow-x-auto px-4 pb-4 pt-1 [scrollbar-width:none] md:px-6 md:pb-6">
+          {images.map((src, i) => (
+            <li key={`t-${src}-${i}`} className="shrink-0">
+              <button
+                type="button"
+                onClick={() => setIndex(i)}
+                aria-label={`${c.photo} ${i + 1}`}
+                aria-current={i === index ? 'true' : undefined}
+                className={`block h-14 w-20 overflow-hidden rounded-[10px] transition-[opacity,transform,box-shadow] duration-300 md:h-16 md:w-24 ${i === index ? 'opacity-100 shadow-[0_0_0_2px_var(--brand-cyan)]' : 'opacity-45 hover:opacity-80'}`}
+              >
+                <img src={src} alt="" loading="lazy" decoding="async" className="h-full w-full object-cover" />
+              </button>
+            </li>
+          ))}
+        </ol>
       )}
     </div>
   );
 }
 
+/** The event as a pass: a date band like a calendar page, a tear line, the story, the people. */
+function Pass({ ev, c, titleId }) {
+  const { lang } = useT();
+  const loc = lang === 'fr' ? 'fr-FR' : 'en-GB';
+  const month = ev.start ? ev.start.toLocaleDateString(loc, { month: 'short' }).replace('.', '') : null;
+  const year = ev.start ? ev.start.getFullYear() : null;
+  return (
+    <article data-pass className="relative overflow-hidden rounded-[24px] bg-paper-2 shadow-[0_30px_60px_-40px_rgba(18,48,79,0.6)]">
+      <header className="flex items-end justify-between gap-4 bg-head px-6 pb-6 pt-7 text-white md:px-8 dark:text-[#0b1824]">
+        <div>
+          <p className="text-[0.85rem] font-bold opacity-80">{c.panelLabel}</p>
+          {month ? (
+            <p className="mt-1 flex items-baseline gap-3">
+              <span className="text-[clamp(2.8rem,5vw,4rem)] font-extrabold capitalize leading-none tracking-[-0.05em]">{month}</span>
+              <span className="text-[1.2rem] font-extrabold tabular opacity-80">{year}</span>
+            </p>
+          ) : (
+            <p className="mt-2 text-[1.6rem] font-extrabold leading-none tracking-[-0.03em]">{ev.date}</p>
+          )}
+        </div>
+        <span className="mb-1 rounded-full bg-white/15 px-3.5 py-1.5 text-[0.85rem] font-bold">{ev.type}</span>
+      </header>
+
+      {/* the tear line */}
+      <div aria-hidden="true" className="relative h-0">
+        <span className="absolute -left-4 -top-4 h-8 w-8 rounded-full bg-paper" />
+        <span className="absolute -right-4 -top-4 h-8 w-8 rounded-full bg-paper" />
+        <span className="absolute left-6 right-6 top-0 border-t-2 border-dashed border-white/50" />
+      </div>
+
+      <div className="relative px-6 pb-8 pt-7 md:px-8">
+        <span data-stamp className="absolute right-5 top-5 rotate-[-9deg] rounded-[10px] border-[3px] border-head px-3 py-1 text-[0.8rem] font-extrabold uppercase tracking-[0.08em] text-head md:right-7">
+          {ev.upcoming ? c.statusUpcoming : c.statusCompleted}
+        </span>
+        <h2 id={titleId} className="max-w-[20ch] pr-28 text-[clamp(1.5rem,2.2vw,2.1rem)] font-extrabold leading-[1.08] tracking-[-0.04em] text-ink">
+          {ev.title}
+        </h2>
+        <p className="mt-2 text-[0.95rem] font-semibold text-head">{ev.date}</p>
+        <p className="t-body mt-5 max-w-[60ch] whitespace-pre-line text-ink-2">{ev.description}</p>
+
+        {ev.speakers?.length > 0 && (
+          <div className="mt-8">
+            <p className="text-[0.9rem] font-bold text-ink">{c.speakers}</p>
+            <ul className="mt-3 grid gap-2 sm:grid-cols-2">
+              {ev.speakers.map((name, i) => (
+                <li key={name} data-badge className="flex items-center gap-3 rounded-[16px] bg-paper p-2.5 pr-4">
+                  <span className={`grid h-10 w-10 shrink-0 place-items-center rounded-full text-[0.85rem] font-extrabold ${i % 2 ? 'bg-head text-white dark:text-[#0b1824]' : 'bg-cyan text-[#0b1824]'}`}>
+                    {initials(name)}
+                  </span>
+                  <span className="text-[0.95rem] font-bold leading-tight text-ink">{name}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+      </div>
+    </article>
+  );
+}
+
 /**
- * Full detail of one event: its photos, type, date, status, focus, the whole
- * description and, when there is one, the link to the external post.
+ * One event opened: its photos on a dark stage with a filmstrip, beside its pass.
  */
 export default function EventDialog({ ev, onClose, c, calendar }) {
   const overlay = useRef(null);
@@ -82,12 +180,19 @@ export default function EventDialog({ ev, onClose, c, calendar }) {
     lenis?.stop();
     document.body.style.overflow = 'hidden';
     closeBtn.current?.focus({ preventScroll: true });
+    let tl;
     if (!reducedMotion()) {
-      gsap.fromTo(overlay.current, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.35, ease: 'power2.out' });
-      gsap.fromTo(panel.current, { y: 70, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.8, ease: EASE.out, delay: 0.04 });
-      gsap.from(panel.current.querySelectorAll('[data-dpart]'), { y: 18, autoAlpha: 0, duration: 0.75, stagger: 0.06, delay: 0.22, ease: EASE.out });
+      // Every tween states where it ends, so running twice can never leave anything hidden.
+      const p = panel.current;
+      tl = gsap.timeline({ defaults: { ease: EASE.out } })
+        .fromTo(overlay.current, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.35, ease: 'power2.out' }, 0)
+        .fromTo(p, { y: 60, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.7 }, 0.04)
+        .fromTo(p.querySelector('[data-pass]'), { y: 50, rotate: -3 }, { y: 0, rotate: 0, duration: 0.9, ease: 'back.out(1.4)' }, 0.18)
+        .fromTo(p.querySelectorAll('[data-badge]'), { y: 14, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.5, stagger: 0.05 }, 0.45)
+        .fromTo(p.querySelector('[data-stamp]'), { scale: 2.2, autoAlpha: 0 }, { scale: 1, autoAlpha: 1, duration: 0.45, ease: 'back.out(2.4)' }, 0.6);
     }
     return () => {
+      tl?.progress(1).kill();
       lenis?.start();
       document.body.style.overflow = prevOverflow;
       if (prevFocus && typeof prevFocus.focus === 'function') prevFocus.focus({ preventScroll: true });
@@ -103,8 +208,8 @@ export default function EventDialog({ ev, onClose, c, calendar }) {
       onClose();
       return;
     }
-    gsap.to(panel.current, { y: 40, autoAlpha: 0, duration: 0.35, ease: 'power2.in' });
-    gsap.to(overlay.current, { autoAlpha: 0, duration: 0.4, delay: 0.05, onComplete: onClose });
+    gsap.to(panel.current, { y: 40, autoAlpha: 0, duration: 0.3, ease: 'power2.in' });
+    gsap.to(overlay.current, { autoAlpha: 0, duration: 0.35, delay: 0.05, onComplete: onClose });
   }, [onClose]);
 
   const onKeyDown = (e) => {
@@ -116,7 +221,7 @@ export default function EventDialog({ ev, onClose, c, calendar }) {
     if (e.key === 'ArrowRight' && n > 1) setIndex((i) => (i + 1) % n);
     if (e.key === 'ArrowLeft' && n > 1) setIndex((i) => (i - 1 + n) % n);
     if (e.key === 'Tab') {
-      const nodes = [...panel.current.querySelectorAll(FOCUSABLE)].filter((el) => el.offsetParent !== null);
+      const nodes = [...panel.current.querySelectorAll(FOCUSABLE)];
       if (!nodes.length) return;
       const first = nodes[0];
       const last = nodes[nodes.length - 1];
@@ -130,17 +235,10 @@ export default function EventDialog({ ev, onClose, c, calendar }) {
     }
   };
 
-  const meta = [
-    [c.metaType, ev.type],
-    [c.metaDate, ev.date],
-    [c.metaStatus, ev.upcoming ? c.statusUpcoming : c.statusCompleted],
-    [c.metaFocus, c.focusValue],
-  ];
-
   return createPortal(
     <div
       ref={overlay}
-      className="fixed inset-0 z-[1000] flex bg-[rgba(8,10,11,0.6)] md:p-4 lg:p-6"
+      className="fixed inset-0 z-[1000] flex bg-[rgba(8,16,28,0.62)] backdrop-blur-[3px] md:p-4 lg:p-6"
       onMouseDown={(e) => { if (e.target === overlay.current) close(); }}
     >
       <div
@@ -149,44 +247,29 @@ export default function EventDialog({ ev, onClose, c, calendar }) {
         aria-modal="true"
         aria-labelledby={titleId}
         onKeyDown={onKeyDown}
-        className="relative mx-auto flex h-full w-full max-w-[1520px] flex-col overflow-hidden bg-paper shadow-[0_40px_120px_-30px_rgba(0,0,0,0.55)] md:rounded-card"
+        className="relative mx-auto flex h-full w-full max-w-[1520px] flex-col overflow-hidden bg-paper shadow-[0_40px_120px_-30px_rgba(0,0,0,0.55)] md:rounded-[28px]"
       >
         <button
           ref={closeBtn}
           type="button"
           onClick={close}
-          className="t-small absolute right-4 top-4 z-10 inline-flex h-11 items-center gap-2 rounded-full bg-paper-2 pl-3.5 pr-4 font-medium text-ink transition-[background-color,transform] duration-300 hover:bg-paper-3 active:scale-95 md:right-6 md:top-6"
+          className="absolute right-4 top-4 z-10 inline-flex h-11 items-center gap-2 rounded-full bg-paper-2 pl-3.5 pr-4 text-[0.95rem] font-bold text-ink shadow-[0_8px_20px_-10px_rgba(0,0,0,0.4)] transition-[background-color,transform] duration-300 hover:bg-paper-3 active:scale-95 md:right-6 md:top-6"
         >
           <svg viewBox="0 0 16 16" className="h-4 w-4" aria-hidden="true">
-            <path d="M4 4l8 8M12 4l-8 8" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+            <path d="M4 4l8 8M12 4l-8 8" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
           </svg>
           {c.close}
         </button>
 
-        <div className="flex-1 overflow-y-auto lg:grid lg:grid-cols-2 lg:overflow-hidden" data-lenis-prevent>
-          <div className="relative h-[46vh] bg-paper-2 lg:h-full">
-            <Gallery images={ev.images} title={ev.title} objectPosition={ev.objectPosition} c={c} index={index} setIndex={setIndex} />
+        <div className="flex-1 overflow-y-auto lg:grid lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)] lg:overflow-hidden" data-lenis-prevent>
+          <div className="h-[58svh] min-w-0 lg:h-full">
+            <Stage images={ev.images} title={ev.title} objectPosition={ev.objectPosition} c={c} index={index} setIndex={setIndex} />
           </div>
 
-          <div className="flex flex-col px-6 pb-12 pt-8 md:px-12 md:pt-24 lg:overflow-y-auto lg:px-16 lg:pb-16" data-lenis-prevent>
-            <p data-dpart className="t-small text-ink-3">{c.panelLabel}</p>
-            <h2 id={titleId} data-dpart className="t-title mt-4 max-w-[28ch] lg:text-[clamp(1.75rem,2.3vw,2.4rem)] lg:leading-[1.08]">
-              {ev.title}
-            </h2>
-
-            <dl data-dpart className="mt-9 grid grid-cols-2 gap-2">
-              {meta.map(([label, value]) => (
-                <div key={label} className="rounded-card bg-paper-2 px-4 py-3.5 md:px-5 md:py-4">
-                  <dt className="t-small text-ink-3">{label}</dt>
-                  <dd className="t-body mt-1 font-medium">{value}</dd>
-                </div>
-              ))}
-            </dl>
-
-            <p data-dpart className="t-body mt-9 max-w-[62ch] whitespace-pre-line text-ink-2">{ev.description}</p>
-
+          <div className="px-4 pb-10 pt-6 md:px-10 md:pt-24 lg:overflow-y-auto lg:px-12 lg:pb-14" data-lenis-prevent>
+            <Pass ev={ev} c={c} titleId={titleId} />
             {(ev.url || calendar) && (
-              <div data-dpart className="mt-10 flex flex-wrap gap-3">
+              <div className="mt-6 flex flex-wrap gap-3">
                 {calendar && <Button href={calendar} size="md">{c.addToCalendar}</Button>}
                 {ev.url && <Button href={ev.url} variant="secondary" size="md">{c.externalPost}</Button>}
               </div>

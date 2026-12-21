@@ -346,7 +346,10 @@ export const translations = {
                     date: 'October 2026',
                     title: 'Cloud to Cloud Security, with AWS UY1 and ENSPY',
                     description: 'We organised Cloud to Cloud Security together with the AWS community of the University of Yaoundé 1 and ENSPY, sponsored by GEHMIT. An in-person event at the Polytechnique in Yaoundé about building on the cloud and keeping it secure.',
-                    image: '/images/events/2026/cloud-to-cloud-security.svg'
+                    image: '/images/events/2026/cloud-to-cloud/room.webp',
+                    images: ['/images/events/2026/cloud-to-cloud/room.webp', '/images/events/2026/cloud-to-cloud/group.webp', '/images/events/2026/cloud-to-cloud/speaker-laptop.webp', '/images/events/2026/cloud-to-cloud/speaker-slides.webp', '/images/events/2026/cloud-to-cloud/session.webp', '/images/events/2026/cloud-to-cloud/slide.webp', '/images/events/2026/cloud-to-cloud/team.webp', '/images/events/2026/cloud-to-cloud/crew.webp', '/images/events/2026/cloud-to-cloud/participant.webp', '/images/events/2026/cloud-to-cloud/participants.webp', '/images/events/2026/cloud-to-cloud/audience.webp', '/images/events/2026/cloud-to-cloud/speaker.webp'],
+                    objectPosition: 'center center',
+                    speakers: ['Alphonsine Lahda', 'Koulai Nathanael', 'Linda Mbozo’o', 'Akana Signing Josias', 'Mr. Paul Arsène Biboum Billick', 'Lembou Pharel']
                 },
                 {
                     id: 15,
@@ -480,8 +483,9 @@ export const translations = {
                     date: 'October 2026',
                     tag: 'Cloud',
                     title: 'Cloud to Cloud Security',
-                    description: 'Our biggest event yet: Cloud to Cloud Security, organised with the AWS community of the University of Yaoundé 1 and ENSPY, sponsored by GEHMIT, in person at the Polytechnique in Yaoundé. The same month we explained Hacktoberfest at an open source meetup and took part in it.',
-                    image: '/images/events/2026/cloud-to-cloud-security.svg'
+                    description: 'Our biggest event yet: Cloud to Cloud Security, organised with the AWS community of the University of Yaoundé 1 and ENSPY, sponsored by GEHMIT, in person at the Polytechnique in Yaoundé. Our speakers: Alphonsine Lahda, Koulai Nathanael, Linda Mbozo’o, Akana Signing Josias, Mr. Paul Arsène Biboum Billick and Lembou Pharel. The same month we explained Hacktoberfest at an open source meetup and took part in it.',
+                    image: '/images/events/2026/cloud-to-cloud/room.webp',
+                    objectPosition: 'center center'
                 },
                 {
                     date: 'Summer 2026',
@@ -1416,7 +1420,10 @@ export const translations = {
                     date: 'Octobre 2026',
                     title: 'Cloud to Cloud Security, avec AWS UY1 et l’ENSPY',
                     description: 'Nous avons organisé Cloud to Cloud Security avec la communauté AWS de l’Université de Yaoundé 1 et l’ENSPY, avec GEHMIT comme sponsor. Un événement en présentiel à Polytechnique Yaoundé sur le cloud et sa sécurité.',
-                    image: '/images/events/2026/cloud-to-cloud-security.svg'
+                    image: '/images/events/2026/cloud-to-cloud/room.webp',
+                    images: ['/images/events/2026/cloud-to-cloud/room.webp', '/images/events/2026/cloud-to-cloud/group.webp', '/images/events/2026/cloud-to-cloud/speaker-laptop.webp', '/images/events/2026/cloud-to-cloud/speaker-slides.webp', '/images/events/2026/cloud-to-cloud/session.webp', '/images/events/2026/cloud-to-cloud/slide.webp', '/images/events/2026/cloud-to-cloud/team.webp', '/images/events/2026/cloud-to-cloud/crew.webp', '/images/events/2026/cloud-to-cloud/participant.webp', '/images/events/2026/cloud-to-cloud/participants.webp', '/images/events/2026/cloud-to-cloud/audience.webp', '/images/events/2026/cloud-to-cloud/speaker.webp'],
+                    objectPosition: 'center center',
+                    speakers: ['Alphonsine Lahda', 'Koulai Nathanael', 'Linda Mbozo’o', 'Akana Signing Josias', 'M. Paul Arsène Biboum Billick', 'Lembou Pharel']
                 },
                 {
                     id: 15,
@@ -1557,8 +1564,9 @@ export const translations = {
                     date: 'Octobre 2026',
                     tag: 'Cloud',
                     title: 'Cloud to Cloud Security',
-                    description: 'Notre plus grand événement à ce jour : Cloud to Cloud Security, organisé avec la communauté AWS de l’Université de Yaoundé 1 et l’ENSPY, avec GEHMIT comme sponsor, en présentiel à Polytechnique Yaoundé. Le même mois, nous avons présenté Hacktoberfest lors d’un meetup open source, puis nous y avons participé.',
-                    image: '/images/events/2026/cloud-to-cloud-security.svg'
+                    description: 'Notre plus grand événement à ce jour : Cloud to Cloud Security, organisé avec la communauté AWS de l’Université de Yaoundé 1 et l’ENSPY, avec GEHMIT comme sponsor, en présentiel à Polytechnique Yaoundé. Nos intervenants : Alphonsine Lahda, Koulai Nathanael, Linda Mbozo’o, Akana Signing Josias, M. Paul Arsène Biboum Billick et Lembou Pharel. Le même mois, nous avons présenté Hacktoberfest lors d’un meetup open source, puis nous y avons participé.',
+                    image: '/images/events/2026/cloud-to-cloud/room.webp',
+                    objectPosition: 'center center'
                 },
                 {
                     date: 'Été 2026',

@@ -385,6 +385,7 @@ export default function EventsPage() {
         cover,
         images: [coverNow, ...(fix ? [] : imgs.slice(1))],
         objectPosition: a.objectPosition || DEFAULT_OBJECT_POSITION,
+        speakers: a.speakers || [],
         url: a.url && a.url !== '#' ? a.url : null,
         start: eventStart(a.id),
         year: eventYear(a.id),

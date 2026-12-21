@@ -11,7 +11,7 @@ const PHOTOS = {
   hult: '/images/journey/hult-prize.jpg',
   gehmit: '/images/speakers/logo-gehmit.jpg',
   divlabs: '/images/events/webinair.jpeg',
-  cloud: '/images/events/2026/cloud-to-cloud-security.svg',
+  cloud: '/images/events/2026/cloud-to-cloud/room.webp',
 };
 
 const COPY = {
