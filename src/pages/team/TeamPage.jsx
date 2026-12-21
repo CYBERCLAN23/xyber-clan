@@ -330,7 +330,7 @@ function Closing({ c, members }) {
               <Button to={`/start-project?service=${services[0] || 'web'}`} variant="light" size="lg">
                 {lang === 'fr' ? `Démarrer avec ces ${squad.length}` : `Start with these ${squad.length}`}
               </Button>
-              <Link to="/careers/community-manager" className="text-[1rem] font-semibold text-white underline decoration-cyan decoration-2 underline-offset-[6px] hover:text-cyan">
+              <Link to="/join" className="text-[1rem] font-semibold text-white underline decoration-cyan decoration-2 underline-offset-[6px] hover:text-cyan">
                 <T k="teamPage.ctaJoin" fb={c.ctaJoin} />
               </Link>
             </div>

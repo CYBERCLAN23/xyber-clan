@@ -93,7 +93,8 @@ function Arrow() {
   );
 }
 
-export default function SiteNav() {
+/** menuAtTop: on phones the menu pill sits top right (form pages keep the bottom for their own buttons). */
+export default function SiteNav({ menuAtTop = false }) {
   const bar = useRef(null);
   const menu = useRef(null);
   const toggleBtn = useRef(null);
@@ -123,7 +124,7 @@ export default function SiteNav() {
         const y = self.scroll();
         const hide = self.direction === 1 && y > 320;
         const d = reducedMotion() ? 0 : 0.6;
-        gsap.to(bar.current, { yPercent: hide ? 170 : 0, duration: d, ease: EASE.out, overwrite: 'auto' });
+        gsap.to(bar.current, { yPercent: hide ? (menuAtTop ? -170 : 170) : 0, duration: d, ease: EASE.out, overwrite: 'auto' });
         gsap.to(top.current, { yPercent: hide ? -110 : 0, duration: d, ease: EASE.out, overwrite: 'auto' });
         setScrolled(y > 40);
       },
@@ -218,7 +219,7 @@ export default function SiteNav() {
       </header>
       <header
         ref={bar}
-        className={`pointer-events-none fixed inset-x-0 bottom-[max(16px,env(safe-area-inset-bottom))] z-[900] flex justify-center px-4 md:bottom-6 lg:hidden`}
+        className={`pointer-events-none fixed inset-x-0 z-[900] flex px-4 lg:hidden ${menuAtTop ? 'top-[max(8px,env(safe-area-inset-top))] justify-end' : 'bottom-[max(16px,env(safe-area-inset-bottom))] justify-center md:bottom-6'}`}
       >
         <nav
           aria-label="Menu"

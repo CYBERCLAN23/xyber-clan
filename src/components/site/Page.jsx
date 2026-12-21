@@ -9,11 +9,11 @@ import { T } from '../../lib/content';
  * Shared page frame: head tags, navigation, main landmark, footer, contact dock.
  *   <Page title="Team" description="…" overHero>…sections…</Page>
  */
-export default function Page({ title, description, keywords, overHero = false, footer = true, compactFooter = false, dock = true, children, className = '' }) {
+export default function Page({ title, description, keywords, overHero = false, footer = true, compactFooter = false, dock = true, menuAtTop = false, children, className = '' }) {
   return (
     <>
       <Meta title={title} description={description} keywords={keywords} />
-      <SiteNav overHero={overHero} />
+      <SiteNav overHero={overHero} menuAtTop={menuAtTop} />
       <main id="main" tabIndex={-1} className={`outline-none ${className}`}>
         {children}
       </main>

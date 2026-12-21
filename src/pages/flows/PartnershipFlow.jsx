@@ -1,7 +1,9 @@
 import { useSearchParams } from 'react-router-dom';
 import Page from '../../components/site/Page';
 import FlowForm from '../../components/flow/FlowForm';
-import { emptyPhone, phoneString } from '../../components/flow/utils';
+import { emptyPhone, phoneString, isEmpty } from '../../components/flow/utils';
+import FlowCard from '../../components/flow/FlowCard';
+import { emailForm } from '../../lib/notify';
 import { useT, T } from '../../lib/content';
 import { translations } from '../../translations';
 import { saveLead } from '../../lib/leads';
@@ -23,7 +25,7 @@ export default function PartnershipFlow() {
   const X = (k) => <T k={`flows.partnership.${k}`} fb={c[k]} />;
   const base = `partnersPage.${formKey}.steps`;
 
-  const steps = form.steps.map((s, i) => {
+  const rawSteps = form.steps.map((s, i) => {
     const common = {
       id: s.id,
       label: tr(`${base}.${i}.question`, s.question).replace(/\?$/, ''),
@@ -64,15 +66,43 @@ export default function PartnershipFlow() {
   const contactStep = form.steps.find((s) => s.fields);
   const contactId = contactStep?.id || 'contact';
 
+  // Three screens: who you are (type), your organisation and what you have in mind, then who to talk to.
+  const [typeStep, nameStep, ...middle] = rawSteps.filter((s) => s.kind !== 'group');
+  const extraChoice = middle.find((s) => s.kind === 'choice');
+  const messageStep = middle.find((s) => s.kind === 'textarea');
+  const rawContact = rawSteps.find((s) => s.kind === 'group');
+  const toField = (st, kind, extra = {}) => st && ({
+    id: st.id, kind, label: st.reviewLabel, labelText: st.label, placeholder: st.placeholder, options: st.options, ...extra,
+  });
+  const steps = [
+    typeStep,
+    {
+      id: 'about',
+      kind: 'group',
+      label: c[type === 'partner' ? 'aboutPartner' : 'aboutSponsor'],
+      title: X(type === 'partner' ? 'aboutPartner' : 'aboutSponsor'),
+      fields: [
+        toField(nameStep, 'text', { required: true, autoComplete: 'organization', maxLength: 200 }),
+        toField(extraChoice, 'chips'),
+        toField(messageStep, 'textarea', { maxLength: 3000 }),
+      ].filter(Boolean),
+    },
+    {
+      ...rawContact,
+      help: X('contactHelp'),
+      fields: rawContact.fields.map((fl, fi) => ({ ...fl, required: fi === 0 })),
+      validate: (a) => (isEmpty(a[`${contactId}_field_1`]) && isEmpty(a[`${contactId}_field_2`])
+        ? { [`${contactId}_field_1`]: tr('flows.partnership.errContact', c.errContact) } : null),
+    },
+  ];
+
   // Same layout as the original summary.
   const message = (rows, a) => {
     let text = `===========================================\n`;
     text += `NEW ${type.toUpperCase()} INQUIRY - XYBERCLAN\n`;
     text += `===========================================\n\n`;
-    steps.forEach((s) => {
-      if (s.kind === 'group') return;
-      const row = rows.find((r) => r.id === s.id);
-      text += `${s.label.trim().toUpperCase()}:\n> ${row?.value || 'N/A'}\n\n`;
+    rows.filter((r) => r.stepId !== contactId).forEach((r) => {
+      text += `${String(r.label || '').trim().toUpperCase()}:\n> ${r.value || 'N/A'}\n\n`;
     });
     text += `-------------------------------------------\n`;
     text += `CONTACT REPRESENTATIVE\n`;
@@ -103,6 +133,30 @@ export default function PartnershipFlow() {
     },
   ];
 
+  const card = ({ answers: a, stamped }) => (
+    <FlowCard
+      variant="letter"
+      lang={lang}
+      kicker={c[type === 'partner' ? 'cardKickerPartner' : 'cardKickerSponsor']}
+      title={String(a[orgId] || '').trim()}
+      placeholder={c.cardPlaceholder}
+      rows={[typeStep, extraChoice, messageStep].filter(Boolean).map((st) => ({
+        label: st.label,
+        value: st.options ? (st.options.find((o) => o.value === a[st.id])?.text || '') : String(a[st.id] || '').trim(),
+      }))}
+      from={String(a[`${contactId}_field_0`] || '').trim()}
+      empty={c.cardEmpty}
+      stamped={stamped}
+    />
+  );
+
+  const deliver = (rows, a) => emailForm({
+    subject: `[${type.toUpperCase()}] ${String(a[orgId] || '').trim() || 'New request'}`,
+    fromName: String(a[`${contactId}_field_0`] || '').trim(),
+    replyTo: String(a[`${contactId}_field_2`] || '').trim(),
+    rows: rows.map((r) => ({ label: r.label, value: r.value })),
+  });
+
   const onSubmit = (rows, a, kind) =>
     saveLead('partnership', {
       type,
@@ -117,7 +171,7 @@ export default function PartnershipFlow() {
     });
 
   return (
-    <Page title={tr('flows.partnership.metaTitle', c.metaTitle)} description={tr('flows.partnership.metaDescription', c.metaDescription)} footer={false} dock={false}>
+    <Page title={tr('flows.partnership.metaTitle', c.metaTitle)} description={tr('flows.partnership.metaDescription', c.metaDescription)} footer={false} dock={false} menuAtTop>
       <FlowForm
         key={type}
         id={`partnership-${type}`}
@@ -139,6 +193,8 @@ export default function PartnershipFlow() {
         onSubmit={onSubmit}
         nextSteps={[X('next1'), X('next2'), X('next3')]}
         successName={(a) => String(a[`${contactId}_field_0`] || '').trim().split(/\s+/)[0]}
+        card={card}
+        deliver={deliver}
       />
     </Page>
   );

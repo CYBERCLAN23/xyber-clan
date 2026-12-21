@@ -8,16 +8,15 @@ import { translations } from '../../translations';
 import { saveLead } from '../../lib/leads';
 import copy from './copy';
 import { EMAIL, WHATSAPP_PROJECT } from './data';
+import FlowCard from '../../components/flow/FlowCard';
+import { emailForm } from '../../lib/notify';
 
 const SERVICES = ['web', 'mobile', 'design', 'cybersec', 'hardware', 'training'];
 const ALIASES = { cybersecurity: 'cybersec', security: 'cybersec', secu: 'cybersec', app: 'mobile', apps: 'mobile', uiux: 'design', network: 'hardware' };
 const TIMELINE = ['asap', 'weeks', 'month', 'months', 'flexible'];
 const BUDGET = ['under100k', 'range1', 'range2', 'over1m', 'notSure'];
-const MAX_DETAILED = 2;
 
-/** The first two services picked, in the order they were picked. */
-const detailed = (a) => (Array.isArray(a.services) ? a.services.slice(0, MAX_DETAILED) : []);
-
+/** Project request: what, a few lines about it, when and budget, then who to reply to. */
 export default function ProjectFlow() {
   const { t, tr, lang } = useT();
   const f = t.form;
@@ -34,9 +33,8 @@ export default function ProjectFlow() {
 
   const q = (k) => stripLead(tr(`form.questions.${k}`));
 
-  const steps = useMemo(() => {
-    const list = [];
-    list.push({
+  const steps = useMemo(() => [
+    {
       id: 'services',
       kind: 'choice',
       multi: true,
@@ -44,115 +42,90 @@ export default function ProjectFlow() {
       reviewLabel: <T k="form.projectType" />,
       title: <T k="form.questions.projectType" fb={q('projectType')} />,
       help: P('servicesHelp'),
-      note: (a) => (Array.isArray(a.services) && a.services.length > MAX_DETAILED ? P('servicesMore') : null),
       options: SERVICES.map((key) => ({ value: key, label: f.options[key], text: f.options[key] })),
       columns: 2,
-    });
-
-    // Follow-up questions for (up to) two of the chosen services.
-    SERVICES.forEach((svc) => {
-      (f.serviceQuestions[svc] || []).forEach((sq, i) => {
-        const enOpts = en.serviceQuestions[svc]?.[i]?.options || sq.options;
-        list.push({
-          id: sq.id,
-          kind: 'choice',
-          multi: !!sq.multi,
-          label: stripLead(sq.question),
-          reviewLabel: stripLead(sq.question),
-          title: <T k={`form.serviceQuestions.${svc}.${i}.question`} fb={stripLead(tr(`form.serviceQuestions.${svc}.${i}.question`, sq.question))} />,
-          pre: f.options[svc],
-          help: sq.multi ? P('servicesHelp') : null,
-          options: sq.options.map((label, oi) => ({ value: enOpts[oi] ?? label, label, text: label })),
-          showIf: (a) => detailed(a).includes(svc),
-        });
-      });
-    });
-
-    list.push(
-      {
-        id: 'projectName',
-        kind: 'text',
-        required: false,
-        label: f.projectName,
-        reviewLabel: <T k="form.projectName" />,
-        title: <T k="form.questions.projectName" fb={q('projectName')} />,
-        help: P('projectNameHelp'),
-        placeholder: f.placeholders.projectName,
-        autoComplete: 'organization',
-        maxLength: 200,
-      },
-      {
-        id: 'description',
-        kind: 'textarea',
-        required: false,
-        label: f.description,
-        reviewLabel: <T k="form.description" />,
-        title: <T k="form.questions.description" fb={q('description')} />,
-        help: P('descriptionHelp'),
-        note: P('descriptionNote'),
-        placeholder: f.placeholders.description,
-        maxLength: 3000,
-      },
-      {
-        id: 'timeline',
-        kind: 'choice',
-        label: f.timeline,
-        reviewLabel: <T k="form.timeline" />,
-        title: <T k="form.questions.timeline" fb={q('timeline')} />,
-        options: TIMELINE.map((key) => ({ value: key, label: f.options[key], text: f.options[key] })),
-      },
-      {
-        id: 'budget',
-        kind: 'choice',
-        label: f.budget,
-        reviewLabel: <T k="form.budget" />,
-        title: <T k="form.questions.budget" fb={q('budget')} />,
-        options: BUDGET.map((key) => ({ value: key, label: f.options[key], text: f.options[key] })),
-        note: P('budgetNote'),
-      },
-      {
-        id: 'contactName',
-        kind: 'text',
-        label: f.contactLabels.name,
-        reviewLabel: <T k="form.contactLabels.name" />,
-        title: P('nameTitle'),
-        placeholder: f.placeholders.contactName,
-        autoComplete: 'name',
-        maxLength: 120,
-      },
-      {
-        id: 'contact',
-        kind: 'group',
-        label: f.contactInfo,
-        pre: (a) => {
-          const first = String(a.contactName || '').trim().split(/\s+/)[0];
-          return first ? <T k="flows.project.contactPre" fb={c.contactPre.replace('{name}', first)} /> : null;
+    },
+    {
+      id: 'about',
+      kind: 'group',
+      label: c.aboutTitle,
+      title: P('aboutTitle'),
+      help: P('descriptionHelp'),
+      fields: [
+        { id: 'projectName', kind: 'text', label: <T k="form.projectName" />, labelText: f.projectName, placeholder: f.placeholders.projectName, maxLength: 200 },
+        { id: 'description', kind: 'textarea', label: <T k="form.description" />, labelText: f.description, placeholder: f.placeholders.description, maxLength: 3000 },
+      ],
+    },
+    {
+      id: 'plan',
+      kind: 'group',
+      label: c.planTitle,
+      title: P('planTitle'),
+      note: P('budgetNote'),
+      fields: [
+        { id: 'timeline', kind: 'chips', label: <T k="form.timeline" />, labelText: f.timeline, options: TIMELINE.map((key) => ({ value: key, label: f.options[key], text: f.options[key] })) },
+        { id: 'budget', kind: 'chips', label: <T k="form.budget" />, labelText: f.budget, options: BUDGET.map((key) => ({ value: key, label: f.options[key], text: f.options[key] })) },
+      ],
+    },
+    {
+      id: 'contact',
+      kind: 'group',
+      label: f.contactInfo,
+      title: <T k="form.questions.contact" fb={q('contact')} />,
+      help: P('contactHelp'),
+      fields: [
+        { id: 'contactName', kind: 'text', required: true, label: <T k="form.contactLabels.name" />, labelText: f.contactLabels.name, placeholder: f.placeholders.contactName, autoComplete: 'name', maxLength: 120 },
+        { id: 'contactPhone', kind: 'phone', label: P('phoneLabel'), labelText: c.phoneLabel, placeholder: '6XX XX XX XX' },
+        { id: 'contactEmail', kind: 'email', label: <T k="form.contactLabels.email" />, labelText: f.contactLabels.email, placeholder: f.placeholders.contactEmail, autoComplete: 'email' },
+        {
+          id: 'contactChannel',
+          kind: 'chips',
+          label: P('channelLabel'),
+          labelText: c.channelLabel,
+          options: [
+            { value: 'whatsapp', label: c.channelWhatsApp, text: c.channelWhatsApp },
+            { value: 'email', label: c.channelEmail, text: c.channelEmail },
+            { value: 'call', label: c.channelCall, text: c.channelCall },
+          ],
         },
-        title: <T k="form.questions.contact" fb={q('contact')} />,
-        help: P('contactHelp'),
-        fields: [
-          { id: 'contactPhone', kind: 'phone', label: P('phoneLabel'), labelText: c.phoneLabel, placeholder: '6XX XX XX XX' },
-          { id: 'contactEmail', kind: 'email', label: <T k="form.contactLabels.email" />, labelText: f.contactLabels.email, placeholder: f.placeholders.contactEmail, autoComplete: 'email' },
-          {
-            id: 'contactChannel',
-            kind: 'chips',
-            label: P('channelLabel'),
-            labelText: c.channelLabel,
-            options: [
-              { value: 'whatsapp', label: c.channelWhatsApp, text: c.channelWhatsApp },
-              { value: 'email', label: c.channelEmail, text: c.channelEmail },
-              { value: 'call', label: c.channelCall, text: c.channelCall },
-            ],
-          },
-          { id: 'contactCompany', kind: 'text', label: P('companyLabel'), labelText: c.companyLabel, autoComplete: 'organization' },
-        ],
-        // At least one way to reply; each one is checked for format by the engine.
-        validate: (a) => (isEmpty(a.contactPhone) && isEmpty(a.contactEmail) ? { contactPhone: tr('flows.project.errContact', c.errContact) } : null),
-      },
-    );
-    return list;
+        { id: 'contactCompany', kind: 'text', label: P('companyLabel'), labelText: c.companyLabel, autoComplete: 'organization' },
+      ],
+      // At least one way to reply; each one is checked for format by the engine.
+      validate: (a) => (isEmpty(a.contactPhone) && isEmpty(a.contactEmail) ? { contactPhone: tr('flows.project.errContact', c.errContact) } : null),
+    },
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [lang, t]);
+  ], [lang, t]);
+
+  const servicesText = (a) => (Array.isArray(a.services) ? a.services.map((k) => f.options[k] || k) : []);
+  const card = ({ answers: a, stamped }) => {
+    const svc = servicesText(a);
+    return (
+      <FlowCard
+        variant="brief"
+        lang={lang}
+        kicker={c.cardKicker}
+        title={String(a.projectName || '').trim() || (svc.length ? svc.join(' + ') : '')}
+        placeholder={c.cardPlaceholder}
+        chips={String(a.projectName || '').trim() ? svc.map((x) => ({ text: x })) : []}
+        rows={[
+          { label: f.description, value: String(a.description || '').trim() },
+          { label: f.timeline, value: f.options[a.timeline] || '' },
+          { label: f.budget, value: f.options[a.budget] || '' },
+          { label: f.contactLabels.name, value: String(a.contactName || '').trim() },
+        ]}
+        empty={c.cardEmpty}
+        stamp={c.cardStamp}
+        stamped={stamped}
+      />
+    );
+  };
+
+  const deliver = (rows, a) => emailForm({
+    subject: `New project: ${String(a.projectName || '').trim() || servicesText(a).join(', ') || String(a.contactName || '').trim()}`,
+    fromName: String(a.contactName || '').trim(),
+    replyTo: String(a.contactEmail || '').trim(),
+    rows: rows.map((r) => ({ label: r.label, value: r.value })),
+  });
 
   const channelText = (a) => ({ whatsapp: c.channelWhatsApp, email: c.channelEmail, call: c.channelCall })[a.contactChannel] || '';
 
@@ -201,7 +174,7 @@ export default function ProjectFlow() {
     });
 
   return (
-    <Page title={tr('flows.project.metaTitle', c.metaTitle)} description={tr('flows.project.metaDescription', c.metaDescription)} footer={false} dock={false}>
+    <Page title={tr('flows.project.metaTitle', c.metaTitle)} description={tr('flows.project.metaDescription', c.metaDescription)} footer={false} dock={false} menuAtTop>
       <FlowForm
         id="project"
         heading={P('heading')}
@@ -222,6 +195,8 @@ export default function ProjectFlow() {
         nextSteps={[P('next1'), P('next2'), P('next3')]}
         successName={(a) => String(a.contactName || '').trim().split(/\s+/)[0]}
         asideEmpty={<p className="t-body text-ink-2">{P('asideTalk')}</p>}
+        card={card}
+        deliver={deliver}
       />
     </Page>
   );

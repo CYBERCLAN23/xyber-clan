@@ -1,5 +1,5 @@
 import { Suspense, lazy } from 'react';
-import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
+import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
 import './cms.css';
 import { ThemeProvider } from './context/ThemeContext';
 import { LanguageProvider } from './context/LanguageContext';
@@ -20,7 +20,9 @@ const EventsPage = lazy(() => import('./pages/events/EventsPage'));
 const PortfolioPage = lazy(() => import('./pages/portfolio/PortfolioPage'));
 const SpeakersPage = lazy(() => import('./pages/speakers/SpeakersPage'));
 const ProjectFlow = lazy(() => import('./pages/flows/ProjectFlow'));
-const CareerFlow = lazy(() => import('./pages/flows/CareerFlow'));
+const JoinFlow = lazy(() => import('./pages/flows/JoinFlow'));
+/** The old Community Manager application now lives in the join form. */
+const ToJoin = () => <Navigate to="/join" replace />;
 const PartnershipFlow = lazy(() => import('./pages/flows/PartnershipFlow'));
 const PrivacyPage = lazy(() => import('./pages/LegalPages').then((m) => ({ default: m.PrivacyPage })));
 const TermsPage = lazy(() => import('./pages/LegalPages').then((m) => ({ default: m.TermsPage })));
@@ -40,7 +42,8 @@ const PAGES = {
   '/portfolio': PortfolioPage,
   '/speakers': SpeakersPage,
   '/start-project': ProjectFlow,
-  '/careers/community-manager': CareerFlow,
+  '/join': JoinFlow,
+  '/careers/community-manager': ToJoin,
   '/privacy': PrivacyPage,
   '/terms': TermsPage,
 };

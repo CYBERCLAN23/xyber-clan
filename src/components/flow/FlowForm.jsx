@@ -5,6 +5,7 @@ import { useLenis } from '../../lib/SmoothScroll';
 import Link from '../ui/Link';
 import copy from './copy';
 import { ArrowGlyph, ChoiceList, Chips, FieldError, MailGlyph, PhoneInput, Pill, ReturnGlyph, TextArea, TextInput, WhatsAppGlyph, useKeyboardInset } from './fields';
+import { canEmail } from '../../lib/notify';
 import { LETTERS, openExternal, clearSaved, isEmpty, loadSaved, phoneString, resolve, save, validEmail, validPhone } from './utils';
 
 /*
@@ -82,6 +83,8 @@ export default function FlowForm({
   nextSteps = [],
   successName,
   asideEmpty,
+  card,
+  deliver,
 }) {
   const { tr, lang, isEditing } = useT();
   const c = copy[lang] || copy.en;
@@ -310,6 +313,30 @@ export default function FlowForm({
 
   // ── Submit / hand-off ──
   const submitted = useRef(false);
+  const direct = !!deliver && canEmail();
+  const [sending, setSending] = useState(false);
+  const [sendFailed, setSendFailed] = useState(false);
+  const [sentBy, setSentBy] = useState(null);
+  const sendDirect = async () => {
+    if (sending) return;
+    const a = answersRef.current;
+    const r = buildRows(visibleFor(a), a);
+    setSending(true);
+    setSendFailed(false);
+    if (!submitted.current) {
+      submitted.current = true;
+      Promise.resolve(onSubmit?.(r, a, 'direct')).catch(() => {});
+    }
+    const res = await Promise.resolve(deliver(r, a)).catch(() => ({ ok: false }));
+    setSending(false);
+    if (res?.ok) {
+      setSentBy('direct');
+      clearSaved(id);
+      go({ type: 'success' }, 1);
+    } else {
+      setSendFailed(true);
+    }
+  };
   const send = (channel) => {
     const a = answersRef.current;
     const r = buildRows(visibleFor(a), a);
@@ -322,6 +349,7 @@ export default function FlowForm({
       }
     }
     openExternal(channel.href(r, a));
+    setSentBy(channel.kind);
     clearSaved(id);
     if (screen.type !== 'success') go({ type: 'success' }, 1);
   };
@@ -436,6 +464,8 @@ export default function FlowForm({
                 </div>
                 {f.kind === 'chips' ? (
                   <Chips options={f.options} value={answers[f.id]} onPick={(v) => setValue(f.id, v)} labelledBy={labelId} />
+                ) : f.kind === 'textarea' ? (
+                  <TextArea {...fprops} value={answers[f.id] || ''} maxLength={f.maxLength ?? 3000} onChange={(e) => setValue(f.id, e.target.value)} />
                 ) : f.kind === 'phone' ? (
                   <PhoneInput {...fprops} value={answers[f.id]} codeLabel={m.countryCode} describedBy={fprops['aria-describedby']} invalid={!!fe} required={f.required} onChange={(v) => setValue(f.id, v)} />
                 ) : (
@@ -501,7 +531,9 @@ export default function FlowForm({
   // Only answers to questions already reached (defaults on later questions stay hidden).
   const reached = new Set(visible.slice(0, screen.type === 'step' ? index + 1 : visible.length).map((s) => s.id));
   const answered = rows.filter((r) => r.value && reached.has(r.stepId));
+  const cardNode = card ? card({ answers, rows, answered, stamped: screen.type === 'success' }) : null;
   const aside = (() => {
+    if (cardNode && screen.type !== 'resume') return cardNode;
     if (screen.type === 'success') {
       return (
         <div className="relative flex h-full min-h-[30rem] items-end justify-center overflow-hidden rounded-media bg-cyan p-10">
@@ -640,7 +672,8 @@ export default function FlowForm({
     body = (
       <>
         <h1 tabIndex={-1} className="js-rise t-headline text-head outline-none">{labels.reviewTitle ?? U('reviewTitle')}</h1>
-        <p className="js-rise t-lead mt-5 max-w-[38rem] text-ink-2">{labels.reviewLead ?? U('reviewLead')}</p>
+        <p className="js-rise t-lead mt-5 max-w-[38rem] text-ink-2">{direct ? U('reviewLeadDirect') : labels.reviewLead ?? U('reviewLead')}</p>
+        {cardNode && <div className="js-rise mt-8 max-w-[26rem] lg:hidden">{cardNode}</div>}
         <dl className="js-rise mt-10 grid gap-2.5">
           {rows.map((r) => (
             <div key={r.id} className="grid grid-cols-[1fr_auto] items-start gap-x-4 gap-y-1 rounded-[18px] bg-paper-2 px-5 py-4 md:grid-cols-[minmax(0,15rem)_1fr_auto]">
@@ -663,8 +696,27 @@ export default function FlowForm({
         </dl>
         <div className="js-rise mt-10 grid gap-5">
           {consent && <p className="t-small max-w-[40rem] text-ink-2">{consent}</p>}
-          <ChannelButtons />
-          {channels.length > 1 && <p className="t-small max-w-[34rem] text-ink-3">{U('reviewHow')}</p>}
+          {direct ? (
+            <>
+              <div>
+                <Pill size="lg" onClick={sendDirect} disabled={sending} aria-busy={sending || undefined} className="w-full min-w-[12rem] sm:w-auto">
+                  <span>{sending ? U('sending') : labels.send ?? U('send')}</span>
+                  {!sending && <ArrowGlyph className="h-4 w-4" />}
+                </Pill>
+              </div>
+              {sendFailed && (
+                <div role="alert" className="grid max-w-[40rem] gap-4 rounded-[18px] bg-paper-2 p-5">
+                  <p className="text-[1rem] font-medium text-ink">{U('sendFailed')}</p>
+                  <ChannelButtons compact />
+                </div>
+              )}
+            </>
+          ) : (
+            <>
+              <ChannelButtons />
+              {channels.length > 1 && <p className="t-small max-w-[34rem] text-ink-3">{U('reviewHow')}</p>}
+            </>
+          )}
           <div>
             <button type="button" onClick={back} className="inline-flex h-11 items-center gap-2 rounded-full px-1 text-[0.95rem] font-medium text-ink-2 transition-colors hover:text-ink">
               <ArrowGlyph dir="left" className="h-4 w-4" />
@@ -678,11 +730,15 @@ export default function FlowForm({
     const name = successName?.(answers);
     body = (
       <>
-        <img src="/brand/mascot.webp" alt="" width="494" height="483" className="js-rise js-mascot mb-8 w-36 lg:hidden" />
+        {cardNode ? (
+          <div className="js-rise mb-10 max-w-[26rem] lg:hidden">{cardNode}</div>
+        ) : (
+          <img src="/brand/mascot.webp" alt="" width="494" height="483" className="js-rise js-mascot mb-8 w-36 lg:hidden" />
+        )}
         <h1 tabIndex={-1} className="js-rise t-headline max-w-[18ch] text-head outline-none">
           {name ? <T k="flowUi.successTitleName" fb={c.successTitleName.replace('{name}', name)} /> : U('successTitle')}
         </h1>
-        <p className="js-rise t-lead mt-5 max-w-[38rem] text-ink-2">{U('successLead')}</p>
+        <p className="js-rise t-lead mt-5 max-w-[38rem] text-ink-2">{sentBy === 'direct' ? U('successLeadDirect') : U('successLead')}</p>
         {nextSteps.length > 0 && (
           <ol className="js-rise mt-10 grid max-w-[40rem] gap-3">
             {nextSteps.map((s, i) => (
@@ -693,7 +749,7 @@ export default function FlowForm({
             ))}
           </ol>
         )}
-        {channels.length > 0 && (
+        {channels.length > 0 && sentBy !== 'direct' && (
           <div className="js-rise mt-10 grid gap-3">
             <p className="t-small text-ink-3">{U('successNotOpened')}</p>
             <ChannelButtons compact />
@@ -740,7 +796,7 @@ export default function FlowForm({
           className="mt-3 h-2.5 w-full overflow-hidden rounded-full bg-paper-3"
         >
           <div
-            className="h-full min-w-[2.6rem] rounded-full bg-[linear-gradient(90deg,color-mix(in_oklab,var(--brand-cyan)_0%,transparent),var(--brand-cyan)_70%)] transition-[width] duration-[900ms] ease-[var(--ease-out)]"
+            className="h-full min-w-[2.6rem] rounded-full bg-cyan transition-[width] duration-[900ms] ease-[var(--ease-out)]"
             style={{ width: `${Math.max(progress * 100, 3)}%` }}
           />
         </div>

@@ -12,6 +12,7 @@ export const PUBLIC_PATHS = [
   '/portfolio',
   '/speakers',
   '/start-project',
+  '/join',
   '/careers/community-manager',
   '/privacy',
   '/terms',
