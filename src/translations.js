@@ -344,7 +344,7 @@ export const translations = {
                 {
                     id: 14,
                     type: 'Conference',
-                    date: 'October 2026',
+                    date: 'End of September 2026',
                     title: 'Cloud to Cloud Security, with AWS UY1 and ENSPY',
                     description: 'We organised Cloud to Cloud Security together with the AWS community of the University of Yaoundé 1 and ENSPY, sponsored by GEHMIT. An in-person event at the Polytechnique in Yaoundé about building on the cloud and keeping it secure.',
                     image: '/images/events/2026/cloud-to-cloud/room.webp',
@@ -366,7 +366,7 @@ export const translations = {
                 {
                     id: 16,
                     type: 'Community',
-                    date: 'October 2026',
+                    date: 'End of October 2026',
                     title: 'We took part in Hacktoberfest',
                     description: 'In October our members joined Hacktoberfest, the month-long celebration of open source, and contributed to open-source projects. Our team was at the Hacktoberfest Yaoundé 2026 HackDay, 24 hours of open source powered by Modulis, with OSS Cameroon as partner.',
                     image: '/images/events/2026/hacktoberfest/hackday.webp',
@@ -377,9 +377,9 @@ export const translations = {
                 {
                     id: 17,
                     type: 'Webinar',
-                    date: 'October 24, 2026',
+                    date: 'Early November 2026',
                     title: 'Guidance for a relevant career path in cybersecurity',
-                    description: 'A free online session on October 24 at 8 PM for people starting out in cybersecurity: how to choose a career path that is relevant, and what the experts don’t tell you. It was led by Mr. Paul Arsène Biboum Billick, cybersecurity expert and ethical hacker.',
+                    description: 'A free online session at the start of November for people starting out in cybersecurity: how to choose a career path that is relevant, and what the experts don’t tell you. It was led by Mr. Paul Arsène Biboum Billick, cybersecurity expert and ethical hacker.',
                     image: '/images/events/2026/cybersecurity-career/poster.webp',
                     objectPosition: 'center 18%',
                     speakers: ['Mr. Paul Arsène Biboum Billick']
@@ -490,10 +490,10 @@ export const translations = {
                     objectPosition: 'center center'
                 },
                 {
-                    date: 'October 2026',
+                    date: 'September 2026',
                     tag: 'Cloud',
                     title: 'Cloud to Cloud Security',
-                    description: 'Our biggest event yet: Cloud to Cloud Security, organised with the AWS community of the University of Yaoundé 1 and ENSPY, sponsored by GEHMIT, in person at the Polytechnique in Yaoundé. Our speakers: Alphonsine Lahda, Koulai Nathanael, Linda Mbozo’o, Akana Signing Josias, Mr. Paul Arsène Biboum Billick and Lembou Pharel. The same month we opened Hacktoberfest with a live webinar and took part in it.',
+                    description: 'Our biggest event yet: Cloud to Cloud Security, organised with the AWS community of the University of Yaoundé 1 and ENSPY, sponsored by GEHMIT, in person at the Polytechnique in Yaoundé. Our speakers: Alphonsine Lahda, Koulai Nathanael, Linda Mbozo’o, Akana Signing Josias, Mr. Paul Arsène Biboum Billick and Lembou Pharel. In October we opened Hacktoberfest with a live webinar and took part in it.',
                     image: '/images/events/2026/cloud-to-cloud/room.webp',
                     objectPosition: 'center center'
                 },
@@ -501,7 +501,7 @@ export const translations = {
                     date: 'Summer 2026',
                     tag: 'Partnership',
                     title: 'Partnership with GEHMIT',
-                    description: 'We partnered with GEHMIT to support the PAEI event, a gathering on educational innovation, leadership and youth empowerment, with technical infrastructure, digital strategy and support on the ground. In October 2026 GEHMIT went on to sponsor our Cloud to Cloud Security event.',
+                    description: 'We partnered with GEHMIT to support the PAEI event, a gathering on educational innovation, leadership and youth empowerment, with technical infrastructure, digital strategy and support on the ground. In September 2026 GEHMIT went on to sponsor our Cloud to Cloud Security event.',
                     image: '/images/speakers/logo-gehmit.jpg',
                     fit: 'contain'
                 }
@@ -1428,7 +1428,7 @@ export const translations = {
                 {
                     id: 14,
                     type: 'Conférence',
-                    date: 'Octobre 2026',
+                    date: 'Fin septembre 2026',
                     title: 'Cloud to Cloud Security, avec AWS UY1 et l’ENSPY',
                     description: 'Nous avons organisé Cloud to Cloud Security avec la communauté AWS de l’Université de Yaoundé 1 et l’ENSPY, avec GEHMIT comme sponsor. Un événement en présentiel à Polytechnique Yaoundé sur le cloud et sa sécurité.',
                     image: '/images/events/2026/cloud-to-cloud/room.webp',
@@ -1450,7 +1450,7 @@ export const translations = {
                 {
                     id: 16,
                     type: 'Communauté',
-                    date: 'Octobre 2026',
+                    date: 'Fin octobre 2026',
                     title: 'Nous avons participé à Hacktoberfest',
                     description: 'En octobre, nos membres ont rejoint Hacktoberfest, le mois de l’open source, et ont contribué à des projets open source. Notre équipe était au HackDay Hacktoberfest Yaoundé 2026, 24 heures d’open source portées par Modulis, avec OSS Cameroon comme partenaire.',
                     image: '/images/events/2026/hacktoberfest/hackday.webp',
@@ -1461,9 +1461,9 @@ export const translations = {
                 {
                     id: 17,
                     type: 'Webinaire',
-                    date: '24 octobre 2026',
+                    date: 'Début novembre 2026',
                     title: 'Bien choisir sa carrière en cybersécurité',
-                    description: 'Une session gratuite en ligne le 24 octobre à 20 h pour celles et ceux qui débutent en cybersécurité : comment choisir une carrière pertinente, et ce que les experts ne vous disent pas. Elle était animée par M. Paul Arsène Biboum Billick, expert en cybersécurité et hacker éthique.',
+                    description: 'Une session gratuite en ligne, début novembre, pour celles et ceux qui débutent en cybersécurité : comment choisir une carrière pertinente, et ce que les experts ne vous disent pas. Elle était animée par M. Paul Arsène Biboum Billick, expert en cybersécurité et hacker éthique.',
                     image: '/images/events/2026/cybersecurity-career/poster.webp',
                     objectPosition: 'center 18%',
                     speakers: ['M. Paul Arsène Biboum Billick']
@@ -1581,10 +1581,10 @@ export const translations = {
                     objectPosition: 'center center'
                 },
                 {
-                    date: 'Octobre 2026',
+                    date: 'Septembre 2026',
                     tag: 'Cloud',
                     title: 'Cloud to Cloud Security',
-                    description: 'Notre plus grand événement à ce jour : Cloud to Cloud Security, organisé avec la communauté AWS de l’Université de Yaoundé 1 et l’ENSPY, avec GEHMIT comme sponsor, en présentiel à Polytechnique Yaoundé. Nos intervenants : Alphonsine Lahda, Koulai Nathanael, Linda Mbozo’o, Akana Signing Josias, M. Paul Arsène Biboum Billick et Lembou Pharel. Le même mois, nous avons ouvert Hacktoberfest avec un webinaire en direct, puis nous y avons participé.',
+                    description: 'Notre plus grand événement à ce jour : Cloud to Cloud Security, organisé avec la communauté AWS de l’Université de Yaoundé 1 et l’ENSPY, avec GEHMIT comme sponsor, en présentiel à Polytechnique Yaoundé. Nos intervenants : Alphonsine Lahda, Koulai Nathanael, Linda Mbozo’o, Akana Signing Josias, M. Paul Arsène Biboum Billick et Lembou Pharel. En octobre, nous avons ouvert Hacktoberfest avec un webinaire en direct, puis nous y avons participé.',
                     image: '/images/events/2026/cloud-to-cloud/room.webp',
                     objectPosition: 'center center'
                 },
@@ -1592,7 +1592,7 @@ export const translations = {
                     date: 'Été 2026',
                     tag: 'Partenariat',
                     title: 'Partenariat avec GEHMIT',
-                    description: 'Nous nous sommes associés à GEHMIT pour soutenir l’événement PAEI, un rassemblement consacré à l’innovation éducative, au leadership et à l’autonomisation des jeunes, avec l’infrastructure technique, la stratégie numérique et le soutien sur le terrain. En octobre 2026, GEHMIT a ensuite sponsorisé notre événement Cloud to Cloud Security.',
+                    description: 'Nous nous sommes associés à GEHMIT pour soutenir l’événement PAEI, un rassemblement consacré à l’innovation éducative, au leadership et à l’autonomisation des jeunes, avec l’infrastructure technique, la stratégie numérique et le soutien sur le terrain. En septembre 2026, GEHMIT a ensuite sponsorisé notre événement Cloud to Cloud Security.',
                     image: '/images/speakers/logo-gehmit.jpg',
                     fit: 'contain'
                 }

@@ -107,12 +107,12 @@ export function PartnerLedger() {
 
 const CLOUD = {
   en: {
-    eyebrow: 'October 2026', title: 'Cloud to Cloud Security.',
+    eyebrow: 'September 2026', title: 'Cloud to Cloud Security.',
     lead: 'Our biggest event yet, built with three partners at once: the AWS community of the University of Yaoundé 1 and ENSPY organised it with us, GEHMIT sponsored it, and Polytechnique Yaoundé opened its doors for a full day in person.',
     with: 'Organised together', by: 'Sponsored by', where: 'In person at Polytechnique Yaoundé', more: 'See all our events',
   },
   fr: {
-    eyebrow: 'Octobre 2026', title: 'Cloud to Cloud Security.',
+    eyebrow: 'Septembre 2026', title: 'Cloud to Cloud Security.',
     lead: 'Notre plus grand événement à ce jour, construit avec trois partenaires à la fois : la communauté AWS de l’Université de Yaoundé 1 et l’ENSPY l’ont organisé avec nous, GEHMIT l’a sponsorisé, et Polytechnique Yaoundé nous a ouvert ses portes en présentiel.',
     with: 'Organisé ensemble', by: 'Sponsorisé par', where: 'En présentiel à Polytechnique Yaoundé', more: 'Voir tous nos événements',
   },
