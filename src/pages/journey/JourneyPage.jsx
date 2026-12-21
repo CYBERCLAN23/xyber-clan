@@ -34,7 +34,7 @@ function Opening({ count, c }) {
 }
 
 /** Closing chapter on a cyan field: the next milestone is the visitor's project. */
-function NextChapter({ last, lastIdx, c }) {
+function NextChapter({ events = [], c }) {
   const { t, lang, isEditing } = useT();
   const ref = useRef(null);
 
@@ -103,13 +103,12 @@ export default function JourneyPage() {
   const { t, tr, lang } = useT();
   const c = copy[lang] || copy.en;
   const events = useMemo(() => t.journey?.events || [], [t]);
-  const lastIdx = events.length - 1;
 
   return (
     <Page title={tr('journeyPage.metaTitle', c.metaTitle)} description={tr('journeyPage.metaDesc', c.metaDesc)}>
       <Opening count={events.length} c={c} />
       <Timeline events={events} />
-      <NextChapter last={events[lastIdx]} lastIdx={lastIdx} c={c} events={events} />
+      <NextChapter events={events} c={c} />
     </Page>
   );
 }
