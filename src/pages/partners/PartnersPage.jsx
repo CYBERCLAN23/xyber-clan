@@ -8,7 +8,7 @@ import { useScrollTo } from '../../lib/SmoothScroll';
 import { gsap, useGSAP, EASE, reducedMotion } from '../../lib/motion';
 import { IMAGES } from './data';
 import copy from './copy';
-import { HultStory, GehmitStory, DivLabsStory } from './Stories';
+import PartnerStories from './Stories';
 import JoinChapter from './JoinChapter';
 import { PartnerLedger, CloudChapter } from './Ledger';
 
@@ -71,9 +71,7 @@ export default function PartnersPage() {
       <Intro c={c} />
       <PartnerLedger />
       <CloudChapter />
-      <HultStory c={c} />
-      <GehmitStory c={c} />
-      <DivLabsStory c={c} />
+      <PartnerStories c={c} />
       <JoinChapter c={c} />
     </Page>
   );
