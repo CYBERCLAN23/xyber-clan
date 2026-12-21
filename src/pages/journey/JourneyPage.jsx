@@ -7,9 +7,9 @@ import Link from '../../components/ui/Link';
 import { Reveal, SplitText } from '../../components/ui/Reveal';
 import { T, Img, useT } from '../../lib/content';
 import { gsap, useGSAP, reducedMotion } from '../../lib/motion';
-import Timeline from './Timeline';
+import Album from './Album';
 import { copy } from './copy';
-import { INCEPTION_YEAR, CTA_ROUTE, DEFAULT_OBJECT_POSITION } from './data';
+import { INCEPTION_YEAR, CTA_ROUTE, dateKey } from './data';
 
 /** Opening: the title, the lead and the two figures of the story so far. */
 function Opening({ count, c }) {
@@ -50,7 +50,7 @@ function NextChapter({ events = [], c }) {
     }
   }, { scope: ref, dependencies: [isEditing] });
 
-  const recent = events.map((ev, i) => ({ ev, i })).slice(-4);
+  const recent = events.map((ev, i) => ({ ev, i })).sort((a, b) => dateKey(a.ev.date) - dateKey(b.ev.date) || a.i - b.i).slice(-4);
   const nextYear = new Date().getFullYear() + 1;
   return (
     <section ref={ref} aria-labelledby="journey-cta" className="panel-wrap pb-[clamp(24px,3vw,48px)]">
@@ -107,7 +107,7 @@ export default function JourneyPage() {
   return (
     <Page title={tr('journeyPage.metaTitle', c.metaTitle)} description={tr('journeyPage.metaDesc', c.metaDesc)}>
       <Opening count={events.length} c={c} />
-      <Timeline events={events} />
+      <Album events={events} />
       <NextChapter events={events} c={c} />
     </Page>
   );

@@ -482,6 +482,14 @@ export const translations = {
                     title: 'Cloud to Cloud Security',
                     description: 'Our biggest event yet: Cloud to Cloud Security, organised with the AWS community of the University of Yaoundé 1 and ENSPY, sponsored by GEHMIT, in person at the Polytechnique in Yaoundé. The same month we explained Hacktoberfest at an open source meetup and took part in it.',
                     image: '/images/events/2026/cloud-to-cloud-security.svg'
+                },
+                {
+                    date: 'Summer 2026',
+                    tag: 'Partnership',
+                    title: 'Partnership with GEHMIT',
+                    description: 'We partnered with GEHMIT to support the PAEI event, a gathering on educational innovation, leadership and youth empowerment, with technical infrastructure, digital strategy and support on the ground. In October 2026 GEHMIT went on to sponsor our Cloud to Cloud Security event.',
+                    image: '/images/speakers/logo-gehmit.jpg',
+                    fit: 'contain'
                 }
             ]
         },
@@ -1551,6 +1559,14 @@ export const translations = {
                     title: 'Cloud to Cloud Security',
                     description: 'Notre plus grand événement à ce jour : Cloud to Cloud Security, organisé avec la communauté AWS de l’Université de Yaoundé 1 et l’ENSPY, avec GEHMIT comme sponsor, en présentiel à Polytechnique Yaoundé. Le même mois, nous avons présenté Hacktoberfest lors d’un meetup open source, puis nous y avons participé.',
                     image: '/images/events/2026/cloud-to-cloud-security.svg'
+                },
+                {
+                    date: 'Été 2026',
+                    tag: 'Partenariat',
+                    title: 'Partenariat avec GEHMIT',
+                    description: 'Nous nous sommes associés à GEHMIT pour soutenir l’événement PAEI, un rassemblement consacré à l’innovation éducative, au leadership et à l’autonomisation des jeunes, avec l’infrastructure technique, la stratégie numérique et le soutien sur le terrain. En octobre 2026, GEHMIT a ensuite sponsorisé notre événement Cloud to Cloud Security.',
+                    image: '/images/speakers/logo-gehmit.jpg',
+                    fit: 'contain'
                 }
             ]
         },
