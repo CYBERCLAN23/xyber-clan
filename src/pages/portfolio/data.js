@@ -65,6 +65,19 @@ export const projects = [
     industry: 'Technology',
     description: 'Web dashboard for XyberShield security platform. Real-time threat monitoring, incident response, and network visualisation for enterprise clients.',
   },
+  {
+    id: 6,
+    client: 'Xyro',
+    logoText: 'Xyro',
+    image: '/portfolio/xyro.webp',
+    previewImage: '/portfolio/xyro.webp',
+    url: '#',
+    category: 'Developer Tool',
+    status: 'Open Source',
+    geography: 'Cameroon',
+    industry: 'Technology',
+    description: 'Xyro is the newest project of the XyberClan community: Xyro-CLI, an open source command-line tool, with Xyro the robot as its face. We welcomed it among Cameroon’s open source projects at our Hacktoberfest 2026 webinar.',
+  },
 ];
 
 export const CATEGORIES = ['All', ...Array.from(new Set(projects.map((p) => p.category)))];
@@ -85,4 +98,5 @@ export const PLATES = {
   3: { tone: 'ink', fit: 'contain' },
   4: { tone: 'blue', fit: 'cover' },
   5: { tone: 'cyan', fit: 'cover' },
+  6: { tone: 'ink', fit: 'contain', size: '86%' },
 };

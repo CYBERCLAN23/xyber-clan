@@ -31,6 +31,8 @@ const copy = {
       'Innovation Lab': "Laboratoire d'innovation",
       Cybersecurity: 'Cybersécurité',
       'Web Application': 'Application web',
+      'Developer Tool': 'Outil pour développeurs',
+      'Open Source': 'Open source',
       Live: 'En ligne',
       'In Portfolio': 'Au portfolio',
       Cameroon: 'Cameroun',

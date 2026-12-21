@@ -51,6 +51,7 @@ export default function ProjectMedia({ project, size = 'card', eager = false, cl
             decoding="async"
             onLoad={() => setState('ok')}
             onError={() => setState('error')}
+            style={contain && plate.size ? { width: plate.size, height: plate.size } : undefined}
             className={`absolute transition-opacity duration-700 ease-[var(--ease-out)] ${state === 'ok' ? 'opacity-100' : 'opacity-0'} ${
               contain
                 ? 'left-1/2 top-1/2 h-[46%] w-[46%] -translate-x-1/2 -translate-y-1/2 object-contain'

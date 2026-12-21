@@ -51,7 +51,7 @@ function Filters({ active, onPick, c }) {
   );
 }
 
-const KIND = { 'AI Chatbot': 'chat', Cybersecurity: 'phone' };
+const KIND = { 'AI Chatbot': 'chat', Cybersecurity: 'phone', 'Developer Tool': 'terminal' };
 const hostOf = (p) => {
   try { if (p.url && p.url !== '#') return new URL(p.url).host.replace(/^www\./, ''); } catch { /* fall through */ }
   return `${p.client.toLowerCase().replace(/[^a-z0-9]+/g, '')}.xyberclan.dev`;
@@ -71,6 +71,28 @@ function Device({ project, c }) {
         <span className="relative block h-full max-h-[560px] w-auto rounded-[38px] bg-[#0b1824] p-[10px] shadow-[0_30px_60px_-30px_rgba(18,48,79,0.6)]" style={{ aspectRatio: '9 / 18' }}>
           <span className="relative block h-full w-full overflow-hidden rounded-[30px]"><ProjectMedia project={project} /></span>
           <span aria-hidden="true" className="absolute left-1/2 top-[18px] h-5 w-20 -translate-x-1/2 rounded-full bg-[#0b1824]" />
+        </span>
+      </span>
+    );
+  }
+  if (kind === 'terminal') {
+    return (
+      <span className="flex h-full w-full flex-col bg-paper-3 p-[5%]">
+        <span data-ui className="flex flex-1 flex-col overflow-hidden rounded-[20px] bg-[#0b1824] shadow-[0_30px_60px_-34px_rgba(18,48,79,0.55)]">
+          <span className="flex items-center gap-3 bg-white/[0.06] px-4 py-3">
+            <span aria-hidden="true" className="flex gap-1.5">{['#ff6b5e', '#ffbd2e', '#28c840'].map((x) => <span key={x} className="h-2.5 w-2.5 rounded-full" style={{ background: x }} />)}</span>
+            <span className="flex-1 truncate text-center font-mono text-[0.8rem] text-white/60">{project.client.toLowerCase()}-cli</span>
+            <span className="rounded-full bg-cyan/15 px-2.5 py-1 text-[0.75rem] font-bold text-cyan">{say(c, project.status)}</span>
+          </span>
+          <span className="relative block flex-1 overflow-hidden">
+            <code className="absolute left-[6%] top-[9%] font-mono text-[clamp(1rem,1.6vw,1.35rem)] text-white">
+              <span className="text-cyan">~</span> <span className="text-white/50">$</span> {project.client.toLowerCase()}
+              <span aria-hidden="true" className="ml-1 inline-block h-[1.1em] w-[0.6em] translate-y-[0.2em] bg-cyan" />
+            </code>
+            <span data-zoom className="absolute bottom-0 right-[4%] block h-[88%] origin-bottom will-change-transform">
+              <img src={project.image} alt={project.client} loading="lazy" decoding="async" className="h-full w-auto max-w-none object-contain object-bottom" />
+            </span>
+          </span>
         </span>
       </span>
     );

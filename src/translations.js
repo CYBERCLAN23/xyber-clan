@@ -337,8 +337,9 @@ export const translations = {
                     type: 'Conference',
                     date: 'September 2026',
                     title: 'PyCon Cameroon 2026',
-                    description: "We attended PyCon Cameroon, the gathering of the country's Python community: talks, workshops and good conversations with developers who build with Python every day.",
-                    image: '/images/events/2026/pycon-cameroon.svg'
+                    description: "We attended PyCon + Ubucon Cameroon 2026, the gathering of the country's Python and Ubuntu communities: talks, workshops and good conversations with developers who build with Python every day.",
+                    image: '/images/events/2026/pycon/crowd.webp',
+                    objectPosition: 'center center'
                 },
                 {
                     id: 14,
@@ -353,27 +354,35 @@ export const translations = {
                 },
                 {
                     id: 15,
-                    type: 'Meetup',
-                    date: 'October 2026',
-                    title: 'Open Source Meetup: what is Hacktoberfest?',
-                    description: 'We hosted a meetup on open source: why it matters, how to make a first contribution, and what Hacktoberfest is and how to take part.',
-                    image: '/images/events/2026/open-source-meetup.svg'
+                    type: 'Webinar',
+                    date: 'October 20, 2026',
+                    title: 'Hacktoberfest 2026: welcome to the open source world',
+                    description: 'A live webinar on October 20 at 8 PM (WAT) to open Hacktoberfest: why open source matters, how to make your first contribution, and how to take part. Akana Josias (Almight), open source contributor and CTO of XyberClan, led it, and we welcomed Cameroon’s open source projects: Kliz, Kikx, Xyro-CLI, Gyde and Django Crafts.',
+                    image: '/images/events/2026/open-source-webinar/speaker.webp',
+                    images: ['/images/events/2026/open-source-webinar/speaker.webp', '/images/events/2026/open-source-webinar/ready.webp', '/images/events/2026/open-source-webinar/kliz.webp', '/images/events/2026/open-source-webinar/kikx.webp', '/images/events/2026/open-source-webinar/xyro-cli.webp', '/images/events/2026/open-source-webinar/gyde.webp', '/images/events/2026/open-source-webinar/django-crafts.webp'],
+                    objectPosition: 'center 22%',
+                    speakers: ['Akana Josias (Almight)']
                 },
                 {
                     id: 16,
                     type: 'Community',
                     date: 'October 2026',
                     title: 'We took part in Hacktoberfest',
-                    description: 'In October our members joined Hacktoberfest, the month-long celebration of open source, and contributed to open-source projects.',
-                    image: '/images/events/2026/hacktoberfest.svg'
+                    description: 'In October our members joined Hacktoberfest, the month-long celebration of open source, and contributed to open-source projects. Our team was at the Hacktoberfest Yaoundé 2026 HackDay, 24 hours of open source powered by Modulis, with OSS Cameroon as partner.',
+                    image: '/images/events/2026/hacktoberfest/hackday.webp',
+                    images: ['/images/events/2026/hacktoberfest/hackday.webp', '/images/events/2026/hacktoberfest/poster.webp'],
+                    objectPosition: 'center 30%',
+                    speakers: ['Onana Grégoire Legrand (Psycho)']
                 },
                 {
                     id: 17,
-                    type: 'Meetup',
-                    date: '2026',
-                    title: 'Beginner to Cybersecurity, with Mr. Paul Arsène Biboum Billick',
-                    description: 'We organised a meetup for people starting out in cybersecurity, led by Mr. Paul Arsène Biboum Billick, System Network and Security Administrator and cybersecurity instructor.',
-                    image: '/images/events/2026/beginner-cybersecurity.svg'
+                    type: 'Webinar',
+                    date: 'October 24, 2026',
+                    title: 'Guidance for a relevant career path in cybersecurity',
+                    description: 'A free online session on October 24 at 8 PM for people starting out in cybersecurity: how to choose a career path that is relevant, and what the experts don’t tell you. It was led by Mr. Paul Arsène Biboum Billick, cybersecurity expert and ethical hacker.',
+                    image: '/images/events/2026/cybersecurity-career/poster.webp',
+                    objectPosition: 'center 18%',
+                    speakers: ['Mr. Paul Arsène Biboum Billick']
                 }
             ]
         },
@@ -476,14 +485,15 @@ export const translations = {
                     date: 'September 2026',
                     tag: 'Community',
                     title: 'PyCon Cameroon',
-                    description: 'We joined the Python community of Cameroon at PyCon Cameroon, learning and sharing with developers from across the country.',
-                    image: '/images/events/2026/pycon-cameroon.svg'
+                    description: 'We joined the Python community of Cameroon at PyCon + Ubucon Cameroon 2026, learning and sharing with developers from across the country.',
+                    image: '/images/events/2026/pycon/crowd.webp',
+                    objectPosition: 'center center'
                 },
                 {
                     date: 'October 2026',
                     tag: 'Cloud',
                     title: 'Cloud to Cloud Security',
-                    description: 'Our biggest event yet: Cloud to Cloud Security, organised with the AWS community of the University of Yaoundé 1 and ENSPY, sponsored by GEHMIT, in person at the Polytechnique in Yaoundé. Our speakers: Alphonsine Lahda, Koulai Nathanael, Linda Mbozo’o, Akana Signing Josias, Mr. Paul Arsène Biboum Billick and Lembou Pharel. The same month we explained Hacktoberfest at an open source meetup and took part in it.',
+                    description: 'Our biggest event yet: Cloud to Cloud Security, organised with the AWS community of the University of Yaoundé 1 and ENSPY, sponsored by GEHMIT, in person at the Polytechnique in Yaoundé. Our speakers: Alphonsine Lahda, Koulai Nathanael, Linda Mbozo’o, Akana Signing Josias, Mr. Paul Arsène Biboum Billick and Lembou Pharel. The same month we opened Hacktoberfest with a live webinar and took part in it.',
                     image: '/images/events/2026/cloud-to-cloud/room.webp',
                     objectPosition: 'center center'
                 },
@@ -1411,8 +1421,9 @@ export const translations = {
                     type: 'Conférence',
                     date: 'Septembre 2026',
                     title: 'PyCon Cameroun 2026',
-                    description: 'Nous avons participé à PyCon Cameroun, le rendez-vous de la communauté Python du pays : conférences, ateliers et de belles discussions avec des développeurs qui codent en Python au quotidien.',
-                    image: '/images/events/2026/pycon-cameroon.svg'
+                    description: 'Nous avons participé à PyCon + Ubucon Cameroun 2026, le rendez-vous des communautés Python et Ubuntu du pays : conférences, ateliers et de belles discussions avec des développeurs qui codent en Python au quotidien.',
+                    image: '/images/events/2026/pycon/crowd.webp',
+                    objectPosition: 'center center'
                 },
                 {
                     id: 14,
@@ -1427,27 +1438,35 @@ export const translations = {
                 },
                 {
                     id: 15,
-                    type: 'Meetup',
-                    date: 'Octobre 2026',
-                    title: 'Meetup open source : c’est quoi Hacktoberfest ?',
-                    description: 'Nous avons organisé un meetup sur l’open source : pourquoi il compte, comment faire sa première contribution, et ce qu’est Hacktoberfest et comment y participer.',
-                    image: '/images/events/2026/open-source-meetup.svg'
+                    type: 'Webinaire',
+                    date: '20 octobre 2026',
+                    title: 'Hacktoberfest 2026 : bienvenue dans le monde de l’open source',
+                    description: 'Un webinaire en direct le 20 octobre à 20 h (WAT) pour ouvrir Hacktoberfest : pourquoi l’open source compte, comment faire sa première contribution et comment y participer. Akana Josias (Almight), contributeur open source et CTO de XyberClan, l’a animé, et nous avons accueilli des projets open source camerounais : Kliz, Kikx, Xyro-CLI, Gyde et Django Crafts.',
+                    image: '/images/events/2026/open-source-webinar/speaker.webp',
+                    images: ['/images/events/2026/open-source-webinar/speaker.webp', '/images/events/2026/open-source-webinar/ready.webp', '/images/events/2026/open-source-webinar/kliz.webp', '/images/events/2026/open-source-webinar/kikx.webp', '/images/events/2026/open-source-webinar/xyro-cli.webp', '/images/events/2026/open-source-webinar/gyde.webp', '/images/events/2026/open-source-webinar/django-crafts.webp'],
+                    objectPosition: 'center 22%',
+                    speakers: ['Akana Josias (Almight)']
                 },
                 {
                     id: 16,
                     type: 'Communauté',
                     date: 'Octobre 2026',
                     title: 'Nous avons participé à Hacktoberfest',
-                    description: 'En octobre, nos membres ont rejoint Hacktoberfest, le mois de l’open source, et ont contribué à des projets open source.',
-                    image: '/images/events/2026/hacktoberfest.svg'
+                    description: 'En octobre, nos membres ont rejoint Hacktoberfest, le mois de l’open source, et ont contribué à des projets open source. Notre équipe était au HackDay Hacktoberfest Yaoundé 2026, 24 heures d’open source portées par Modulis, avec OSS Cameroon comme partenaire.',
+                    image: '/images/events/2026/hacktoberfest/hackday.webp',
+                    images: ['/images/events/2026/hacktoberfest/hackday.webp', '/images/events/2026/hacktoberfest/poster.webp'],
+                    objectPosition: 'center 30%',
+                    speakers: ['Onana Grégoire Legrand (Psycho)']
                 },
                 {
                     id: 17,
-                    type: 'Meetup',
-                    date: '2026',
-                    title: 'Débuter en cybersécurité, avec M. Paul Arsène Biboum Billick',
-                    description: 'Nous avons organisé un meetup pour celles et ceux qui débutent en cybersécurité, animé par M. Paul Arsène Biboum Billick, administrateur systèmes, réseaux et sécurité, et formateur en cybersécurité.',
-                    image: '/images/events/2026/beginner-cybersecurity.svg'
+                    type: 'Webinaire',
+                    date: '24 octobre 2026',
+                    title: 'Bien choisir sa carrière en cybersécurité',
+                    description: 'Une session gratuite en ligne le 24 octobre à 20 h pour celles et ceux qui débutent en cybersécurité : comment choisir une carrière pertinente, et ce que les experts ne vous disent pas. Elle était animée par M. Paul Arsène Biboum Billick, expert en cybersécurité et hacker éthique.',
+                    image: '/images/events/2026/cybersecurity-career/poster.webp',
+                    objectPosition: 'center 18%',
+                    speakers: ['M. Paul Arsène Biboum Billick']
                 }
             ]
         },
@@ -1557,14 +1576,15 @@ export const translations = {
                     date: 'Septembre 2026',
                     tag: 'Communauté',
                     title: 'PyCon Cameroun',
-                    description: 'Nous avons rejoint la communauté Python du Cameroun à PyCon Cameroun, pour apprendre et partager avec des développeurs de tout le pays.',
-                    image: '/images/events/2026/pycon-cameroon.svg'
+                    description: 'Nous avons rejoint la communauté Python du Cameroun à PyCon + Ubucon Cameroun 2026, pour apprendre et partager avec des développeurs de tout le pays.',
+                    image: '/images/events/2026/pycon/crowd.webp',
+                    objectPosition: 'center center'
                 },
                 {
                     date: 'Octobre 2026',
                     tag: 'Cloud',
                     title: 'Cloud to Cloud Security',
-                    description: 'Notre plus grand événement à ce jour : Cloud to Cloud Security, organisé avec la communauté AWS de l’Université de Yaoundé 1 et l’ENSPY, avec GEHMIT comme sponsor, en présentiel à Polytechnique Yaoundé. Nos intervenants : Alphonsine Lahda, Koulai Nathanael, Linda Mbozo’o, Akana Signing Josias, M. Paul Arsène Biboum Billick et Lembou Pharel. Le même mois, nous avons présenté Hacktoberfest lors d’un meetup open source, puis nous y avons participé.',
+                    description: 'Notre plus grand événement à ce jour : Cloud to Cloud Security, organisé avec la communauté AWS de l’Université de Yaoundé 1 et l’ENSPY, avec GEHMIT comme sponsor, en présentiel à Polytechnique Yaoundé. Nos intervenants : Alphonsine Lahda, Koulai Nathanael, Linda Mbozo’o, Akana Signing Josias, M. Paul Arsène Biboum Billick et Lembou Pharel. Le même mois, nous avons ouvert Hacktoberfest avec un webinaire en direct, puis nous y avons participé.',
                     image: '/images/events/2026/cloud-to-cloud/room.webp',
                     objectPosition: 'center center'
                 },

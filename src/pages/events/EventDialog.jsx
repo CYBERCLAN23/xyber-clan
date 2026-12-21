@@ -17,6 +17,7 @@ function Chevron({ dir }) {
 
 const initials = (name) => name
   .replace(/^(mr|mrs|ms|dr|m|mme)\.?\s+/i, '')
+  .replace(/\(.*?\)/g, '')
   .split(/\s+/)
   .filter(Boolean)
   .slice(0, 2)
