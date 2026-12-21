@@ -23,7 +23,7 @@ export default function PersonDrawer({ itemKey, titleId, label, labels, origin, 
   const content = useRef(null);
   const closeBtn = useRef(null);
   const closing = useRef(false);
-  const first = useRef(true);
+  const shownKey = useRef(itemKey);
   const lenis = useLenis();
   const { isEditing } = useCMS();
   const animate = !isEditing && !reducedMotion();
@@ -48,10 +48,12 @@ export default function PersonDrawer({ itemKey, titleId, label, labels, origin, 
     if (!animate) return undefined;
     const target = slot.current;
     const r1 = target.getBoundingClientRect();
+    // Every tween states where it ends, so running twice (React's dev check) never leaves
+    // the drawer off screen or its text invisible.
     const tl = gsap.timeline();
-    tl.from(backdrop.current, { autoAlpha: 0, duration: 0.6, ease: 'power2.out' }, 0)
-      .from(panel.current, { xPercent: 100, duration: 0.95, ease: EASE.out }, 0)
-      .from(content.current.querySelectorAll('[data-stagger]'), { y: 28, autoAlpha: 0, duration: 0.9, stagger: 0.07, ease: EASE.out }, 0.3);
+    tl.fromTo(backdrop.current, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.6, ease: 'power2.out' }, 0)
+      .fromTo(panel.current, { xPercent: 100 }, { xPercent: 0, duration: 0.95, ease: EASE.out }, 0)
+      .fromTo(content.current.querySelectorAll('[data-stagger]'), { y: 28, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.9, stagger: 0.07, ease: EASE.out }, 0.3);
 
     let ghost = null;
     const wide = window.matchMedia('(min-width: 768px)').matches;
@@ -78,10 +80,10 @@ export default function PersonDrawer({ itemKey, titleId, label, labels, origin, 
         },
       );
     } else {
-      tl.from(target, { autoAlpha: 0, scale: 1.04, duration: 1, ease: EASE.out }, 0.25);
+      tl.fromTo(target, { autoAlpha: 0, scale: 1.04 }, { autoAlpha: 1, scale: 1, duration: 1, ease: EASE.out }, 0.25);
     }
     return () => {
-      tl.kill();
+      tl.progress(1).kill();
       ghost?.remove();
       if (origin) gsap.set(origin, { autoAlpha: 1 });
       gsap.set(target, { autoAlpha: 1 });
@@ -92,7 +94,8 @@ export default function PersonDrawer({ itemKey, titleId, label, labels, origin, 
 
   // Next / previous: the details cross-fade in place.
   useEffect(() => {
-    if (first.current) { first.current = false; return; }
+    if (shownKey.current === itemKey) return;
+    shownKey.current = itemKey;
     panel.current?.scrollTo?.({ top: 0 });
     if (!animate) return;
     gsap.fromTo(slot.current, { autoAlpha: 0, scale: 1.03 }, { autoAlpha: 1, scale: 1, duration: 0.8, ease: EASE.out });
