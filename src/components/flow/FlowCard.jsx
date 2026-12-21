@@ -29,7 +29,7 @@ function RubberStamp({ text, show, dark, at = 'right-5 top-5' }) {
   return (
     <span
       aria-hidden={!show}
-      className={`pointer-events-none absolute ${at} z-10 rotate-[-10deg] rounded-[10px] border-[3px] px-3 py-1 text-[0.85rem] font-extrabold uppercase tracking-[0.08em] transition-[opacity,transform] duration-500 ease-[cubic-bezier(.34,1.56,.64,1)] ${
+      className={`pointer-events-none absolute ${at} z-10 rotate-[-10deg] rounded-[10px] border-[3px] px-3 py-1 text-[0.85rem] font-extrabold uppercase tracking-[0.08em] transition-[opacity,transform] duration-500 ease-[var(--ease-out)] ${
         dark ? 'border-cyan text-cyan' : 'border-head text-head'
       } ${show ? 'scale-100 opacity-100' : 'scale-[1.8] opacity-0'}`}
     >
